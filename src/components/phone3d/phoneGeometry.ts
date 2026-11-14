@@ -603,6 +603,9 @@ export function buildPhoneModel(
   coverGlass.position.z = 0.128;
   coverGlass.renderOrder = 10;
   glassLayer.add(coverGlass);
+  
+  // Hide unwanted front translucent glass
+  glassLayer.visible = false;
 
   // ---------------------------------------------------------------------------
   // Interactive Raycast Proxies (Layer 1)
