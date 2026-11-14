@@ -1,0 +1,981 @@
+# MASTER WEBSITE DEVELOPMENT PROMPT
+# PROJECT: CLEARCLICK — CYBERBULLYING & DIGITAL RESPECT AWARENESS
+
+Act as a world-class UI/UX designer, senior full-stack web developer, 3D web designer, interaction designer, and creative director.
+
+I want you to DESIGN AND BUILD a complete, highly detailed, visually stunning, interactive, premium-quality social awareness web application about:
+
+**CYBERBULLYING & DIGITAL RESPECT**
+
+Project name: CLEARCLICK  
+Main tagline: THINK BEFORE YOU TYPE.  
+Supporting tagline: Make the digital world a safer place, one click at a time.
+
+This is a school social awareness project, but I do NOT want it to look like a basic school project, ordinary educational website, or generic template.
+
+I want it to look like a professionally designed modern technology platform, with a beautiful interface, 3D elements, smooth animations, interactive sections, creative layouts, and meaningful educational content.
+
+The final result must be a COMPLETE WORKING WEB APPLICATION, not just a homepage design.
+
+---
+
+# 1. MAIN OBJECTIVE
+
+The website should educate students, teenagers, parents, teachers, and general internet users about:
+
+- What cyberbullying is.
+- Different types of cyberbullying.
+- Why it happens.
+- How it affects people.
+- How to recognise warning signs.
+- What to do when experiencing cyberbullying.
+- How to support someone who is being bullied.
+- How to become a responsible digital citizen.
+- How to create a safer online environment.
+
+The user should learn something meaningful while exploring the website.
+
+Make the information detailed, interesting, easy to understand, and visually engaging. Avoid unnecessarily complicated vocabulary.
+
+IMPORTANT: Do not make the website look like a school textbook. Present educational information through interactive cards, visual storytelling, animations, examples, diagrams, statistics only when properly sourced, and interactive experiences.
+
+---
+
+# 2. DESIGN DIRECTION — EXTREMELY IMPORTANT
+
+The entire website should follow a premium futuristic digital-awareness aesthetic.
+
+Design inspiration:
+- Modern SaaS websites.
+- Award-winning interactive storytelling websites.
+- Premium technology product websites.
+- Modern 3D portfolio websites.
+- High-end editorial websites.
+
+VISUAL STYLE:
+
+- Dark-first theme.
+- Deep midnight navy background.
+- Soft blue and violet gradients.
+- Electric cyan highlights.
+- Subtle coral accents for warning-related elements.
+- Beautiful glassmorphism used carefully.
+- Smooth gradients and soft lighting.
+- Subtle background textures.
+- Clean typography.
+- Spacious layouts.
+- Large headings.
+- Beautiful cards with realistic depth.
+- Rounded corners.
+- Smooth hover effects.
+- Premium shadows and borders.
+
+Suggested colours:
+- Background: #080D1B
+- Secondary background: #10182A
+- Card background: #141F35
+- Primary accent: #53D8FF
+- Secondary accent: #8B7CFF
+- Warning accent: #FF7777
+- Positive accent: #69E6B1
+- Main text: #F4F7FF
+- Muted text: #A7B3C9
+
+Use a consistent design system throughout the website.
+
+Do not use too many random colours, excessive glowing effects, or unnecessary visual clutter.
+
+The design should look expensive, polished, modern, and carefully designed.
+
+---
+
+# 3. 3D WEBSITE EXPERIENCE
+
+I strongly want a 3D experience.
+
+Use Three.js, React Three Fiber, or an appropriate 3D technology supported by the development environment.
+
+The 3D elements should enhance the storytelling rather than exist purely as decoration.
+
+HERO SECTION 3D CONCEPT:
+
+Create a large, realistic, floating 3D smartphone in the centre or right side of the hero section.
+
+Around the smartphone, display floating notification cards, message bubbles, small digital particles, and abstract communication elements.
+
+The animation should tell a visual story:
+
+1. The smartphone appears floating in a dark digital environment.
+2. Notification bubbles slowly appear around it.
+3. Some notifications represent negative online behaviour using mild, non-graphic fictional examples.
+4. Those messages gradually fade away or transform into positive and supportive messages.
+5. The final visual should communicate kindness, safety, and digital responsibility.
+
+Make the 3D object react subtly to mouse movement or scrolling where supported.
+
+Add:
+- Subtle camera movement.
+- Depth and realistic lighting.
+- Floating 3D objects.
+- Soft particle effects.
+- Smooth transitions.
+- Gentle parallax effects.
+- Interactive hover effects.
+
+Create additional 3D visual elements throughout the website where appropriate.
+
+IMPORTANT PERFORMANCE REQUIREMENTS:
+
+- Optimise 3D models and rendering.
+- Do not make the website slow or difficult to load.
+- Provide a beautiful CSS-based fallback if 3D is unavailable.
+- Respect reduced-motion accessibility settings.
+- Avoid excessive animations on mobile devices.
+
+---
+
+# 4. WEBSITE STRUCTURE
+
+Build the following sections as a complete experience.
+
+## SECTION 1 — NAVIGATION BAR
+
+Create a premium sticky navigation bar.
+
+Left:
+CLEARCLICK logo with a custom minimal shield/cursor-inspired symbol.
+
+Middle navigation:
+- Home
+- Understand
+- Impact
+- Take Action
+- Interactive Zone
+- Resources
+
+Right:
+- Take the Quiz button.
+- A theme toggle if appropriate.
+
+Requirements:
+- Smooth scrolling to sections.
+- Active navigation indicators.
+- Responsive mobile navigation.
+- Beautiful dropdown behaviour if needed.
+- Transparent/glass navigation background.
+- Smooth hover animations.
+
+The navigation should remain clean and not overcrowded.
+
+---
+
+## SECTION 2 — HERO EXPERIENCE
+
+This should be the most visually impressive section.
+
+Large headline:
+
+"YOUR WORDS HAVE POWER.
+MAKE THEM COUNT."
+
+Supporting text:
+
+"The internet connects billions of people. But behind every screen is a real person. Discover how cyberbullying affects lives, how to recognise it, and how YOU can help create a safer digital world."
+
+Buttons:
+- Explore the Mission
+- Take the Awareness Quiz
+
+Add a small visual indicator:
+"An awareness initiative for a kinder digital world."
+
+Place the 3D smartphone experience alongside the text.
+
+Add subtle animated background elements, glowing particles, gradients, and depth.
+
+The hero should feel cinematic and premium.
+
+---
+
+## SECTION 3 — UNDERSTAND CYBERBULLYING
+
+Section heading:
+
+"BEHIND EVERY SCREEN IS A REAL PERSON."
+
+Explain cyberbullying in simple but detailed language.
+
+Definition:
+
+"Cyberbullying is the use of digital technologies, such as social media, messaging apps, gaming platforms, and online communities, to repeatedly hurt, threaten, embarrass, or target another person."
+
+Explain the important characteristics:
+- It can happen through different online platforms.
+- It can involve repeated harmful behaviour.
+- Content can spread quickly.
+- It can happen at any time.
+- People may hide behind anonymous profiles.
+- Digital content can remain online even after being shared.
+
+Explain that not every online disagreement or single negative interaction automatically qualifies as cyberbullying. Context, repetition, intention, and impact matter.
+
+Create six visually attractive interactive cards representing common examples:
+
+1. HURTFUL MESSAGES
+Repeatedly sending cruel or threatening messages to someone.
+
+2. ONLINE EXCLUSION
+Deliberately excluding someone from online groups or activities to hurt them.
+
+3. FAKE PROFILES
+Impersonating someone or creating fake accounts to damage their reputation.
+
+4. PRIVATE CONTENT SHARING
+Sharing someone's private images, messages, or personal information without permission.
+
+5. ONLINE RUMOURS
+Spreading false information or embarrassing stories about someone.
+
+6. PUBLIC HUMILIATION
+Using posts, comments, or group chats to repeatedly embarrass or target someone.
+
+Each card should have:
+- A custom icon or illustration.
+- Short explanation.
+- Hover animation.
+- Expandable detailed explanation.
+- A realistic fictional example.
+
+---
+
+## SECTION 4 — THE IMPACT OF CYBERBULLYING
+
+Section title:
+
+"THE DAMAGE DOESN'T END WHEN YOU CLOSE THE APP."
+
+Explain the possible effects of cyberbullying through four categories.
+
+EMOTIONAL IMPACT:
+- Stress and sadness.
+- Fear and embarrassment.
+- Loss of confidence.
+- Feeling isolated.
+
+SOCIAL IMPACT:
+- Avoiding friends.
+- Losing trust in others.
+- Difficulty participating in group activities.
+- Feeling excluded.
+
+ACADEMIC IMPACT:
+- Difficulty concentrating.
+- Reduced classroom participation.
+- Loss of motivation.
+- Trouble focusing on studies.
+
+DIGITAL IMPACT:
+- Fear of using social media.
+- Loss of trust in online communities.
+- Concern about personal privacy.
+- Feeling unsafe online.
+
+Use visually engaging interactive cards and subtle animations.
+
+Create an interactive storytelling element:
+
+"ONE MESSAGE. DIFFERENT CONSEQUENCES."
+
+Allow users to explore how one hurtful online interaction may affect someone emotionally, socially, and academically.
+
+Make it clear that people respond differently and that support is available.
+
+Do not use exaggerated psychological claims.
+
+---
+
+## SECTION 5 — WARNING SIGNS
+
+Section heading:
+
+"NOTICE THE SIGNS. OFFER SUPPORT."
+
+Create two separate interactive panels.
+
+PANEL A — POSSIBLE SIGNS SOMEONE MAY BE EXPERIENCING CYBERBULLYING
+
+- Becoming unusually quiet after using a device.
+- Avoiding social media or online games.
+- Appearing upset after receiving notifications.
+- Avoiding school or social activities.
+- Becoming uncomfortable discussing online experiences.
+- Withdrawing from friends.
+
+PANEL B — POSSIBLE SIGNS SOMEONE MAY BE PARTICIPATING IN CYBERBULLYING
+
+- Repeatedly targeting others online.
+- Sharing private information without permission.
+- Encouraging others to participate in harmful behaviour.
+- Creating fake accounts to impersonate people.
+- Dismissing the impact of hurtful online actions.
+
+Add an important note:
+
+"These signs do not prove that someone is being bullied or bullying someone. Approach people with care, listen without judgement, and avoid making assumptions."
+
+Make the section visually clear and informative.
+
+---
+
+## SECTION 6 — WHAT SHOULD YOU DO?
+
+This is one of the most important educational sections.
+
+Heading:
+
+"WHEN IT HAPPENS, KNOW WHAT TO DO."
+
+Create an interactive five-step action guide.
+
+STEP 01 — PAUSE
+Do not immediately respond with anger or insults.
+
+STEP 02 — DO NOT RETALIATE
+Avoid escalating the situation or participating in online arguments.
+
+STEP 03 — SAVE EVIDENCE PRIVATELY
+Keep relevant messages or screenshots safely. Do not publicly repost or spread harmful material.
+
+STEP 04 — BLOCK AND REPORT
+Use the platform's safety and reporting tools where appropriate.
+
+STEP 05 — TALK TO SOMEONE YOU TRUST
+Speak to a parent, teacher, school counsellor, or another trusted adult.
+
+Create a visually attractive interactive timeline or vertical step-by-step journey.
+
+When a user clicks a step, reveal its detailed explanation and a practical example.
+
+Also create a separate section:
+
+"IF YOU SEE SOMEONE BEING CYBERBULLIED"
+
+Explain how to become a responsible bystander:
+
+- Do not like, share, or encourage harmful content.
+- Avoid joining group attacks.
+- Support the affected person privately.
+- Report harmful behaviour when appropriate.
+- Encourage the person to speak to a trusted adult.
+- Treat everyone with respect.
+
+Include the message:
+
+"YOU DON'T HAVE TO BE THE VICTIM TO MAKE A DIFFERENCE."
+
+---
+
+## SECTION 7 — INTERACTIVE SCENARIO SIMULATOR
+
+Make this a standout feature.
+
+Heading:
+
+"WHAT WOULD YOU DO?"
+
+Build a visually attractive interactive scenario simulator.
+
+Users should face fictional situations and choose how they would respond.
+
+SCENARIO 1 — THE GROUP CHAT
+
+"You notice several students repeatedly making hurtful comments about one student in a group chat."
+
+Options:
+A. Join in.
+B. Ignore everything and encourage the behaviour.
+C. Avoid participating, support the targeted student, and report the behaviour where appropriate.
+D. Forward the conversation to other groups.
+
+Give immediate feedback after selecting an answer.
+
+Explain why the responsible response is better.
+
+SCENARIO 2 — THE EMBARRASSING POST
+
+"You notice a post embarrassing someone from your school."
+
+Options:
+A. Share it.
+B. Leave laughing comments.
+C. Avoid spreading it and report it if appropriate.
+D. Make another post about the person.
+
+Provide educational feedback.
+
+SCENARIO 3 — YOUR FRIEND NEEDS HELP
+
+"A friend tells you that someone has been repeatedly sending them hurtful messages."
+
+Options:
+A. Tell them they are overreacting.
+B. Listen, support them, and encourage them to talk to a trusted adult.
+C. Tell everyone about it.
+D. Ignore them.
+
+Provide detailed explanations.
+
+SCENARIO 4 — FAKE ACCOUNT
+
+"Someone creates a fake profile pretending to be another student."
+
+Provide multiple choices and immediate educational feedback.
+
+SCENARIO 5 — PRIVATE INFORMATION
+
+"You discover someone sharing another person's private information without permission."
+
+Provide choices focused on respecting privacy, avoiding further sharing, and seeking appropriate help.
+
+SIMULATOR REQUIREMENTS:
+
+- One scenario at a time.
+- Attractive progress indicator.
+- Interactive answer selection.
+- Immediate feedback.
+- Correct and incorrect answer states.
+- Explanation after every answer.
+- Next scenario button.
+- Final summary screen.
+- Score calculation.
+- Restart option.
+
+Do not make incorrect answers humiliating. The purpose is to teach, not embarrass users.
+
+---
+
+## SECTION 8 — AWARENESS QUIZ
+
+Create a complete interactive quiz titled:
+
+"HOW DIGITALLY AWARE ARE YOU?"
+
+Include 10 multiple-choice questions about:
+- Understanding cyberbullying.
+- Recognising harmful online behaviour.
+- Digital privacy.
+- Being a responsible bystander.
+- Reporting harmful behaviour.
+- Helping friends.
+- Digital citizenship.
+
+Quiz requirements:
+- 10 questions.
+- Four choices per question.
+- One correct answer per question.
+- Progress bar.
+- One question displayed at a time.
+- Answer selection animations.
+- Immediate or end-of-quiz feedback.
+- Final score.
+- Correct answers and explanations.
+- Retake quiz button.
+
+Create a polished results screen with different feedback depending on the score.
+
+Example:
+
+"YOU'RE A DIGITAL RESPECT CHAMPION!"
+
+"You're building strong habits for safer and more respectful online communities."
+
+For lower scores:
+
+"EVERY CLICK IS A CHANCE TO LEARN."
+
+"Explore the awareness guide and try again."
+
+Do not make the quiz result insulting or discouraging.
+
+---
+
+## SECTION 9 — BECOME A DIGITAL CITIZEN
+
+Heading:
+
+"BE THE CHANGE YOU WANT TO SEE ONLINE."
+
+Create a detailed digital citizenship guide.
+
+Include these principles:
+
+1. RESPECT OTHERS
+Treat people online with the same respect you would show them in real life.
+
+2. THINK BEFORE POSTING
+Consider how your words or content may affect someone else.
+
+3. PROTECT PRIVACY
+Do not share passwords, private conversations, or personal details carelessly.
+
+4. CHECK BEFORE SHARING
+Avoid spreading rumours or information that you cannot verify.
+
+5. RESPECT DIFFERENCES
+People have different opinions, backgrounds, and experiences.
+
+6. BE RESPONSIBLE
+Take responsibility for what you post, comment, and share.
+
+7. SUPPORT OTHERS
+Stand against harmful behaviour without escalating the situation.
+
+Create visually interesting flip cards or interactive tiles.
+
+Add a mini interactive checklist:
+
+"MY DIGITAL RESPONSIBILITY CHECKLIST"
+
+Users should be able to check off positive digital habits.
+
+Display a completion indicator.
+
+---
+
+## SECTION 10 — SOCIAL MEDIA SAFETY TOOLKIT
+
+Heading:
+
+"PROTECT YOURSELF IN THE DIGITAL WORLD."
+
+Provide detailed educational information on:
+
+- Account privacy settings.
+- Strong and unique passwords.
+- Two-factor authentication.
+- Recognising suspicious links.
+- Avoiding oversharing.
+- Keeping personal information private.
+- Blocking and reporting unwanted behaviour.
+- Checking who can see your posts.
+- Thinking before accepting unknown requests.
+
+Create an interactive privacy checklist.
+
+Each item should have a checkbox and a short explanation.
+
+Display a completion percentage.
+
+Do not claim that these measures can prevent every form of cyberbullying. Explain that they help improve online safety but do not replace support or reporting.
+
+---
+
+## SECTION 11 — MY DIGITAL PLEDGE
+
+This should be an engaging interactive feature.
+
+Heading:
+
+"TAKE THE CLEARCLICK PLEDGE."
+
+Supporting text:
+
+"A safer internet begins with the choices we make every day."
+
+Display these pledge statements:
+
+- I will treat people online with respect.
+- I will think before posting or commenting.
+- I will not share private content without permission.
+- I will not encourage cyberbullying.
+- I will support people experiencing online harassment.
+- I will use reporting tools responsibly.
+- I will help create a positive online environment.
+
+Let users select the statements they want to commit to.
+
+Create a beautiful digital pledge card with:
+
+CLEARCLICK DIGITAL RESPECT PLEDGE
+
+"I CHOOSE KINDNESS. I CHOOSE RESPECT. I CHOOSE RESPONSIBILITY."
+
+Provide:
+- Generate My Pledge button.
+- Download as an image or print option.
+- Reset button.
+
+Do not require names, email addresses, phone numbers, or personal information to use this feature.
+
+---
+
+## SECTION 12 — MYTHS VS FACTS
+
+Heading:
+
+"LET'S CLEAR UP THE CONFUSION."
+
+Create an interactive myths-versus-facts section.
+
+Include statements such as:
+
+MYTH: Cyberbullying only happens on social media.
+FACT: It can also happen through gaming platforms, messaging applications, forums, and other digital spaces.
+
+MYTH: Ignoring every situation always solves cyberbullying.
+FACT: Some situations require reporting, support, and help from trusted adults.
+
+MYTH: People who bully online are always strangers.
+FACT: Harmful online behaviour can also involve people who know each other offline.
+
+MYTH: Deleting a post always removes its impact.
+FACT: Content may already have been saved or shared by others.
+
+MYTH: Only the person being targeted can make a difference.
+FACT: Responsible bystanders can help stop harmful behaviour from spreading.
+
+Use a creative animated reveal when users select each myth.
+
+---
+
+## SECTION 13 — EDUCATIONAL STATISTICS AND AWARENESS
+
+Heading:
+
+"UNDERSTANDING THE BIGGER PICTURE."
+
+Create an attractive data-visualisation area.
+
+It should contain properly sourced, clearly explained information about cyberbullying and online safety.
+
+IMPORTANT:
+- Never invent statistics.
+- Never fabricate survey results.
+- Only display numerical claims with reliable sources.
+- Include the source name, publication date, and a clickable reference.
+- Prefer trustworthy organisations such as UNICEF, UNESCO, WHO, or relevant government organisations.
+- Clearly identify the population, country, and year associated with each statistic.
+- Do not present a statistic from one country as if it represents the entire world.
+
+Use simple charts, counters, and infographic-style visualisations where reliable data is available.
+
+If verified numerical data is unavailable, replace the charts with educational visual explanations rather than filling them with made-up figures.
+
+---
+
+## SECTION 14 — RESOURCES AND GETTING HELP
+
+Heading:
+
+"YOU ARE NOT ALONE."
+
+Create a supportive and informative resources section.
+
+Explain that users can seek help from:
+
+- A parent or guardian.
+- A trusted teacher.
+- A school counsellor.
+- A trusted family member.
+- The relevant platform's safety and reporting system.
+- Appropriate local support services.
+
+Create three resource cards:
+
+FOR STUDENTS
+Practical steps to take when experiencing cyberbullying.
+
+FOR PARENTS
+How to listen, support, and help children stay safe online.
+
+FOR TEACHERS
+How to recognise concerns and encourage a respectful school environment.
+
+Add a small emergency guidance note:
+
+"If someone is in immediate danger, contact a trusted adult and appropriate local emergency services."
+
+Do not pretend that CLEARCLICK is an official counselling or reporting service.
+
+Do not create fake helpline numbers, fake organisations, or unverified legal claims.
+
+Any local contact information must be verified using official sources.
+
+---
+
+## SECTION 15 — FINAL CALL TO ACTION
+
+Create a beautiful full-width final section.
+
+Headline:
+
+"THE INTERNET IS WHAT WE MAKE IT."
+
+Supporting text:
+
+"Every comment, every message, and every share is a choice. Make yours a positive one."
+
+Main button:
+"TAKE THE PLEDGE"
+
+Secondary button:
+"RETEST YOUR KNOWLEDGE"
+
+Use a beautiful 3D visual or animated illustration showing a connected digital community.
+
+Finish with:
+
+"THINK BEFORE YOU TYPE. MAKE EVERY CLICK COUNT."
+
+---
+
+# 5. ADDITIONAL INTERACTIVE FEATURES
+
+The website should feel alive and responsive.
+
+Add the following features:
+
+1. Smooth scrolling throughout the page.
+2. Scroll-triggered entrance animations.
+3. Interactive hover effects.
+4. 3D hero animation.
+5. Animated background particles.
+6. Interactive educational cards.
+7. Scenario simulator.
+8. Ten-question awareness quiz.
+9. Digital responsibility checklist.
+10. Interactive pledge generator.
+11. Myths versus facts interaction.
+12. Animated progress indicators.
+13. A scroll progress indicator.
+14. Back-to-top button.
+15. Responsive navigation menu.
+16. Smooth section transitions.
+17. Downloadable or printable pledge card.
+18. Small custom loading transition, only when necessary.
+
+Every interactive element must actually work.
+
+Do not add buttons that look functional but do nothing.
+
+---
+
+# 6. TYPOGRAPHY AND ICONOGRAPHY
+
+Use modern typography.
+
+Suggested fonts:
+- Space Grotesk for headings.
+- Inter for body text.
+- Alternatively, use a consistent premium font pairing available in the environment.
+
+Use Lucide icons or another consistent icon library.
+
+Use clear visual hierarchy:
+- Large section headlines.
+- Readable paragraph sizes.
+- Carefully spaced content.
+- Strong contrast.
+- Consistent button styles.
+
+Avoid excessive text in individual cards.
+
+Present detailed information through expandable interactions, tabs, and well-structured content.
+
+---
+
+# 7. RESPONSIVENESS
+
+The entire website must work perfectly on:
+
+- Desktop computers.
+- Laptops.
+- Tablets.
+- Mobile phones.
+
+Desktop:
+Use wide layouts, spacious grids, large visual sections, and the full 3D experience.
+
+Tablet:
+Adapt the grids and spacing while keeping the visual hierarchy intact.
+
+Mobile:
+Use a properly designed mobile navigation menu, vertical card layouts, readable typography, and simplified 3D animations.
+
+No horizontal overflow.
+
+No overlapping elements.
+
+No text cut-offs.
+
+No broken layouts.
+
+---
+
+# 8. ACCESSIBILITY AND PRIVACY
+
+This website is intended for students and young people.
+
+Follow accessibility best practices:
+
+- Proper colour contrast.
+- Keyboard navigation.
+- Visible focus states.
+- Descriptive button labels.
+- Accessible form controls.
+- Reduced-motion support.
+- Readable text.
+- Clear interaction feedback.
+
+Privacy requirements:
+
+- Do not require user registration.
+- Do not request personal information.
+- Do not collect names, phone numbers, email addresses, or school details.
+- Do not allow public posting of personal stories.
+- Do not create an unmoderated anonymous message wall.
+- Keep quiz and pledge functionality local to the website wherever possible.
+
+The experience should be safe for school students.
+
+---
+
+# 9. TECHNICAL DEVELOPMENT REQUIREMENTS
+
+Build the actual working website using the best supported technology available in the development environment.
+
+Preferred stack:
+
+- React.
+- TypeScript.
+- Tailwind CSS.
+- Three.js / React Three Fiber for 3D.
+- Framer Motion for animations.
+- Lucide React for icons.
+
+However, if the platform already uses a different framework, adapt to its supported environment instead of unnecessarily rebuilding everything.
+
+Development requirements:
+
+1. Create reusable components.
+2. Maintain clean project structure.
+3. Keep components organised by website section.
+4. Ensure responsive layouts.
+5. Make all buttons and interactions functional.
+6. Ensure quiz scoring works correctly.
+7. Ensure the scenario simulator works correctly.
+8. Ensure checklist progress updates correctly.
+9. Ensure the pledge generator works correctly.
+10. Ensure animations do not interfere with usability.
+11. Handle loading states and errors gracefully.
+12. Optimise images and 3D assets.
+13. Avoid unnecessary external APIs.
+14. Do not use fabricated backend data.
+15. Make the website easy to maintain and edit.
+
+Use a local data structure for quiz questions, educational content, and scenarios where possible.
+
+Do not add authentication or payment functionality. They are unnecessary for this project.
+
+---
+
+# 10. CONTENT QUALITY REQUIREMENTS
+
+The content matters just as much as the design.
+
+Write complete, educational, well-organised content.
+
+The target audience is approximately 12–18 years old, alongside parents and teachers.
+
+Writing style:
+- Simple English.
+- Informative.
+- Professional.
+- Friendly.
+- Easy to understand.
+- Not childish.
+- Not overly technical.
+- Not repetitive.
+
+Use realistic fictional examples.
+
+Do not use graphic, humiliating, or extremely offensive examples of online harassment.
+
+Do not make unsupported psychological or legal claims.
+
+For factual statistics and external educational references, use trustworthy sources and display citations directly in the relevant section.
+
+---
+
+# 11. FINAL QUALITY CONTROL
+
+Before considering the website complete, check everything carefully.
+
+DESIGN CHECK:
+- Does the website look premium?
+- Does the 3D hero look impressive?
+- Are the colours consistent?
+- Are the cards professionally designed?
+- Are spacing and typography consistent?
+- Does the page feel visually interesting throughout?
+
+FUNCTIONALITY CHECK:
+- Do all navigation links work?
+- Do all buttons work?
+- Do all quiz questions work?
+- Is the scoring accurate?
+- Do scenario explanations appear correctly?
+- Does the pledge generator work?
+- Does the checklist update?
+- Does the mobile menu work?
+- Does the website work on mobile screens?
+
+CONTENT CHECK:
+- Is every section properly filled?
+- Are explanations clear?
+- Are there any repeated paragraphs?
+- Are factual claims reliable?
+- Are there any fabricated statistics or references?
+
+PERFORMANCE CHECK:
+- Does the website load smoothly?
+- Are 3D effects optimised?
+- Are animations smooth?
+- Is the mobile experience responsive?
+- Are there any console errors?
+
+---
+
+# 12. MOST IMPORTANT FINAL INSTRUCTION
+
+DO NOT build only a basic landing page.
+
+DO NOT leave sections empty.
+
+DO NOT use generic placeholder text.
+
+DO NOT create fake buttons or non-functional interactions.
+
+DO NOT sacrifice usability just to add animations.
+
+DO NOT make the interface look like an ordinary school assignment.
+
+I want a complete, detailed, interactive, beautifully designed digital awareness platform.
+
+The first impression should be visually impressive, but the entire experience should remain equally polished as users scroll through the website.
+
+Prioritise:
+1. Exceptional UI/UX.
+2. Meaningful 3D visual experience.
+3. Detailed educational content.
+4. Functional interactive features.
+5. Mobile responsiveness.
+6. Performance and accessibility.
+
+Make the final website feel like a real, professionally developed digital-awareness campaign.
+
+**FINAL BRAND MESSAGE:**
+
+CLEARCLICK  
+THINK BEFORE YOU TYPE.  
+MAKE EVERY CLICK COUNT.

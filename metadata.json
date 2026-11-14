@@ -1,0 +1,6 @@
+{
+  "name": "CLEARCLICK — Cyberbullying & Digital Respect Awareness",
+  "description": "An interactive digital awareness platform educating students, parents, and educators on cyberbullying prevention, digital citizenship, and online safety.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
