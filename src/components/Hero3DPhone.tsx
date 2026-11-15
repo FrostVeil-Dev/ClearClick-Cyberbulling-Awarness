@@ -744,23 +744,7 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
 
           <div className="h-4 w-px bg-[#1E2C4A] shrink-0" />
 
-          <button
-            type="button"
-            onClick={() => {
-              playSound('click');
-              handleExplodeChange(explodeFactor > 0.5 ? 0 : 1);
-            }}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-              explodeFactor > 0.5
-                ? 'bg-[#8B7CFF]/25 text-[#C4B5FD] border border-[#8B7CFF]/50'
-                : 'text-[#A7B3C9] hover:text-white hover:bg-[#141F35]'
-            }`}
-            aria-pressed={explodeFactor > 0.5}
-            aria-label="Toggle 3D exploded hardware layers"
-          >
-            <Layers className="w-3.5 h-3.5" />
-            <span>{explodeFactor > 0.5 ? 'Assemble' : 'Explode 3D'}</span>
-          </button>
+          
 
           <button
             type="button"
