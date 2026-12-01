@@ -1,46 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  CAMERA_PRESETS,
-  CHASSIS_FINISHES,
-  HARDWARE_HOTSPOTS,
-  PHONE_SCENARIOS,
-  clampExplodeFactor,
-  getCameraPresetById,
-  getFinishById,
-  getHotspotById,
-  getStageVisualProfile,
-} from './scenarios';
+import * as scenariosModule from './scenarios';
 
-test('PHONE_SCENARIOS include distinct hurtful, escalated, and supportive stages', () => {
+const {
+  CHASSIS_FINISHES,
+  DEFAULT_SHOWCASE_CAMERA,
+  PHONE_SCENARIOS,
+  getFinishById,
+  getStageVisualProfile,
+} = scenariosModule;
+
+test('PHONE_SCENARIOS include distinct hurtful, escalated, and supportive stages using neutral Person labels', () => {
   assert.equal(PHONE_SCENARIOS.length, 3);
   for (const scenario of PHONE_SCENARIOS) {
     assert.ok(scenario.hurtful.impactScore < scenario.supportive.impactScore);
     assert.ok(scenario.escalated.impactScore < scenario.hurtful.impactScore);
     assert.ok(scenario.escalated.replyLine && scenario.escalated.replyLine.length > 0);
+    assert.match(scenario.hurtful.sender, /^Person \d+/);
+    assert.match(scenario.escalated.sender, /^Person \d+/);
+    assert.match(scenario.supportive.sender, /^Person \d+/);
   }
 });
 
-test('clampExplodeFactor bounds values between 0 and 1 safely', () => {
-  assert.equal(clampExplodeFactor(-0.5), 0);
-  assert.equal(clampExplodeFactor(0.42), 0.42);
-  assert.equal(clampExplodeFactor(2.4), 1);
-  assert.equal(clampExplodeFactor(Number.NaN), 0);
-});
-
-test('finish, camera preset, and hotspot lookup helpers return valid defaults', () => {
+test('finish lookup and default showcase camera omit removed camera angle and inspect features', () => {
   assert.equal(getFinishById('cyber-cyan').id, 'cyber-cyan');
   assert.equal(getFinishById('obsidian').swatchHex, CHASSIS_FINISHES[0].swatchHex);
-
-  assert.equal(getCameraPresetById('rear-optics').id, 'rear-optics');
-  assert.equal(getCameraPresetById('exploded').defaultExplode, 1);
-  assert.ok(CAMERA_PRESETS.length >= 5);
-
-  assert.equal(getHotspotById(null), null);
-  const coreHotspot = getHotspotById('shield-core');
-  assert.ok(coreHotspot);
-  assert.equal(coreHotspot?.cameraPreset, 'exploded');
-  assert.equal(HARDWARE_HOTSPOTS.length, 3);
+  assert.equal(DEFAULT_SHOWCASE_CAMERA.position.length, 3);
+  assert.equal(DEFAULT_SHOWCASE_CAMERA.target.length, 3);
+  assert.equal('CAMERA_PRESETS' in scenariosModule, false);
+  assert.equal('HARDWARE_HOTSPOTS' in scenariosModule, false);
 });
 
 test('getStageVisualProfile returns distinct visual profiles per story stage', () => {

@@ -31,7 +31,6 @@ export const AwarenessQuiz: React.FC = () => {
 
   const handleSelectOption = (optionId: string) => {
     if (showExplanation) return;
-    playSound('click');
     setSelectedAnswers({
       ...selectedAnswers,
       [question.id]: optionId
@@ -39,9 +38,9 @@ export const AwarenessQuiz: React.FC = () => {
     setShowExplanation(true);
 
     if (optionId === question.correctOptionId) {
-      playSound('success');
+      playSound('quizCorrect');
     } else {
-      playSound('flip');
+      playSound('quizIncorrect');
     }
   };
 
@@ -117,8 +116,8 @@ export const AwarenessQuiz: React.FC = () => {
             {/* Progress Bar */}
             <div className="w-full bg-[#141F35] h-1.5 rounded-full mb-8 overflow-hidden">
               <div
-                className="bg-gradient-to-r from-[#53D8FF] to-[#8B7CFF] h-full transition-all duration-300"
-                style={{ width: `${((currentQuestionIndex + 1) / totalQuestions) * 100}%` }}
+                className="w-full bg-gradient-to-r from-[#53D8FF] to-[#8B7CFF] h-full origin-left transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                style={{ transform: `scaleX(${(currentQuestionIndex + 1) / totalQuestions})` }}
               />
             </div>
 

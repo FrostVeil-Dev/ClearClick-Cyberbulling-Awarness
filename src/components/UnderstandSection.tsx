@@ -121,16 +121,18 @@ export const UnderstandSection: React.FC = () => {
             const isExpanded = expandedCardId === card.id;
 
             return (
-              <div
+              <button
                 key={card.id}
+                type="button"
+                aria-expanded={isExpanded}
                 onClick={() => handleCardToggle(card.id)}
-                className={`group cursor-pointer rounded-2xl border transition-all duration-300 p-6 flex flex-col justify-between ${
+                className={`group text-left w-full cursor-pointer rounded-2xl border transition-all duration-300 p-6 flex flex-col justify-between ${
                   isExpanded
                     ? 'bg-[#141F35] border-[#53D8FF] shadow-xl shadow-[#53D8FF]/10'
                     : 'bg-[#10182A] border-[#1E2C4A] hover:border-[#53D8FF]/40 hover:bg-[#121B30]'
                 }`}
               >
-                <div>
+                <div className="w-full">
                   <div className="flex items-center justify-between mb-4">
                     <div className="w-10 h-10 rounded-xl bg-[#18243C] border border-[#1E2C4A] flex items-center justify-center">
                       {iconMap[card.iconName] || <ShieldAlert className="w-5 h-5 text-[#53D8FF]" />}
@@ -182,11 +184,11 @@ export const UnderstandSection: React.FC = () => {
                   )}
                 </div>
 
-                <div className="mt-4 pt-3 flex items-center justify-between text-xs font-semibold text-[#53D8FF]">
+                <div className="w-full mt-4 pt-3 flex items-center justify-between text-xs font-semibold text-[#53D8FF]">
                   <span>{isExpanded ? 'Collapse analysis' : 'Explore scenario & action'}</span>
                   {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>

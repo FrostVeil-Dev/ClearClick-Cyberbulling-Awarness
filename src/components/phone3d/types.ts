@@ -4,10 +4,6 @@ export type ScenarioId = 'group-chat' | 'gaming-lobby' | 'leak-doxx';
 
 export type FinishId = 'obsidian' | 'cyber-cyan' | 'violet-dusk';
 
-export type CameraPresetId = 'showcase' | 'front' | 'rear-optics' | 'profile' | 'exploded';
-
-export type HotspotId = 'display' | 'shield-core' | 'camera-array';
-
 export interface MessageContent {
   sender: string;
   handle: string;
@@ -39,23 +35,4 @@ export interface ChassisFinish {
   accentColor: number;
   metalness: number;
   roughness: number;
-}
-
-export interface CameraPreset {
-  id: CameraPresetId;
-  label: string;
-  position: [number, number, number];
-  target: [number, number, number];
-  defaultExplode?: number;
-}
-
-export interface HardwareHotspot {
-  id: HotspotId;
-  label: string;
-  badge: string;
-  title: string;
-  takeaway: string;
-  checklist: string[];
-  cameraPreset: CameraPresetId;
-  requiresExplode?: number;
 }

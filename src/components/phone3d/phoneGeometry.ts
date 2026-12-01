@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ChassisFinish, HotspotId } from './types';
+import { ChassisFinish } from './types';
 
 function createRoundedRectShape(width: number, height: number, radius: number): THREE.Shape {
   const shape = new THREE.Shape();
@@ -184,7 +184,6 @@ export interface BuiltPhoneRig {
     ringMat2: THREE.MeshBasicMaterial;
     particleMat: THREE.PointsMaterial;
   };
-  interactables: THREE.Object3D[];
   applyFinish: (finish: ChassisFinish) => void;
   dispose: () => void;
 }
@@ -608,31 +607,6 @@ export function buildPhoneModel(
   glassLayer.visible = false;
 
   // ---------------------------------------------------------------------------
-  // Interactive Raycast Proxies (Layer 1)
-  // ---------------------------------------------------------------------------
-  const interactables: THREE.Object3D[] = [];
-  const proxyMat = track(new THREE.MeshBasicMaterial({ visible: false }));
-
-  const addHotspotProxy = (
-    parent: THREE.Group,
-    size: [number, number, number],
-    pos: [number, number, number],
-    hotspotId: HotspotId
-  ) => {
-    const geo = track(new THREE.BoxGeometry(size[0], size[1], size[2]));
-    const proxy = new THREE.Mesh(geo, proxyMat);
-    proxy.position.set(pos[0], pos[1], pos[2]);
-    proxy.layers.set(1);
-    proxy.userData.hotspotId = hotspotId;
-    parent.add(proxy);
-    interactables.push(proxy);
-  };
-
-  addHotspotProxy(screenLayer, [scrW, scrH * 0.72, 0.18], [0, -0.2, 0.11], 'display');
-  addHotspotProxy(coreLayer, [1.5, 1.7, 0.25], [0, -0.2, 0.05], 'shield-core');
-  addHotspotProxy(backLayer, [1.1, 1.15, 0.26], [-0.5, 1.65, -0.22], 'camera-array');
-
-  // ---------------------------------------------------------------------------
   // SafeNet Holographic Rings + Energy Pulse + Ambient Orbital Particles
   // ---------------------------------------------------------------------------
   const ringMat1 = track(
@@ -775,7 +749,6 @@ export function buildPhoneModel(
       ringMat2,
       particleMat,
     },
-    interactables,
     applyFinish,
     dispose: () => {
       disposables.forEach((d) => d.dispose());

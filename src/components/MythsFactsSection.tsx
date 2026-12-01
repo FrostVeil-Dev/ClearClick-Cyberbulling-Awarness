@@ -47,16 +47,18 @@ export const MythsFactsSection: React.FC = () => {
             const isRevealed = !!revealedIds[item.id];
 
             return (
-              <div
+              <button
                 key={item.id}
+                type="button"
+                aria-expanded={isRevealed}
                 onClick={() => handleToggleReveal(item.id)}
-                className={`p-6 rounded-2xl border transition-all duration-300 cursor-pointer flex flex-col justify-between ${
+                className={`w-full text-left p-6 rounded-2xl border transition-all duration-300 cursor-pointer flex flex-col justify-between ${
                   isRevealed
                     ? 'bg-[#141F35] border-[#53D8FF]/60 shadow-xl shadow-[#53D8FF]/5'
                     : 'bg-[#10182A] border-[#1E2C4A] hover:border-[#FF7777]/50 hover:bg-[#121B30]'
                 }`}
               >
-                <div>
+                <div className="w-full">
                   {/* Myth Header */}
                   <div className="flex items-center gap-2 mb-3">
                     <span className="w-5 h-5 rounded-full bg-[#FF7777]/20 border border-[#FF7777]/40 text-[#FF7777] flex items-center justify-center shrink-0">
@@ -105,11 +107,11 @@ export const MythsFactsSection: React.FC = () => {
                   )}
                 </div>
 
-                <div className="mt-4 pt-2 text-[11px] text-[#A7B3C9] flex items-center justify-between">
+                <div className="w-full mt-4 pt-2 text-[11px] text-[#A7B3C9] flex items-center justify-between">
                   <span>{isRevealed ? 'Tap to fold' : 'Evidence-backed analysis'}</span>
                   <span className="font-mono text-xs">{isRevealed ? '▲' : '▼'}</span>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>

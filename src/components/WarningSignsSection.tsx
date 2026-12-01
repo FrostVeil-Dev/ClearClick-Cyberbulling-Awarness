@@ -105,10 +105,12 @@ export const WarningSignsSection: React.FC = () => {
               {WARNING_SIGNS_EXPERIENCING.map((item, idx) => {
                 const isExpanded = expandedId === item.id;
                 return (
-                  <div
+                  <button
                     key={item.id}
+                    type="button"
+                    aria-expanded={isExpanded}
                     onClick={() => handleExpand(item.id)}
-                    className={`p-5 rounded-2xl border transition-all duration-200 cursor-pointer ${
+                    className={`w-full text-left p-5 rounded-2xl border transition-all duration-200 cursor-pointer ${
                       isExpanded
                         ? 'bg-[#141F35] border-[#53D8FF] shadow-lg shadow-[#53D8FF]/10'
                         : 'bg-[#10182A] border-[#1E2C4A] hover:bg-[#121B30]'
@@ -116,14 +118,14 @@ export const WarningSignsSection: React.FC = () => {
                   >
                     <div className="flex items-start justify-between gap-3 mb-2">
                       <div className="flex items-center gap-2.5">
-                        <span className="w-6 h-6 rounded-lg bg-[#1E2C4A] text-[#53D8FF] text-xs font-mono font-bold flex items-center justify-center">
+                        <span className="w-6 h-6 rounded-lg bg-[#1E2C4A] text-[#53D8FF] text-xs font-mono font-bold flex items-center justify-center shrink-0">
                           0{idx + 1}
                         </span>
                         <h4 className="text-sm sm:text-base font-bold text-white font-display">
                           {item.sign}
                         </h4>
                       </div>
-                      <span className="text-xs text-[#53D8FF] font-semibold">
+                      <span className="text-xs text-[#53D8FF] font-semibold shrink-0">
                         {isExpanded ? 'Less' : 'More'}
                       </span>
                     </div>
@@ -142,7 +144,7 @@ export const WarningSignsSection: React.FC = () => {
                         </p>
                       </div>
                     )}
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -160,10 +162,12 @@ export const WarningSignsSection: React.FC = () => {
               {WARNING_SIGNS_PARTICIPATING.map((item, idx) => {
                 const isExpanded = expandedId === item.id;
                 return (
-                  <div
+                  <button
                     key={item.id}
+                    type="button"
+                    aria-expanded={isExpanded}
                     onClick={() => handleExpand(item.id)}
-                    className={`p-5 rounded-2xl border transition-all duration-200 cursor-pointer ${
+                    className={`w-full text-left p-5 rounded-2xl border transition-all duration-200 cursor-pointer ${
                       isExpanded
                         ? 'bg-[#141F35] border-[#FF7777] shadow-lg shadow-[#FF7777]/10'
                         : 'bg-[#10182A] border-[#1E2C4A] hover:bg-[#121B30]'
@@ -171,14 +175,14 @@ export const WarningSignsSection: React.FC = () => {
                   >
                     <div className="flex items-start justify-between gap-3 mb-2">
                       <div className="flex items-center gap-2.5">
-                        <span className="w-6 h-6 rounded-lg bg-[#1E2C4A] text-[#FF7777] text-xs font-mono font-bold flex items-center justify-center">
+                        <span className="w-6 h-6 rounded-lg bg-[#1E2C4A] text-[#FF7777] text-xs font-mono font-bold flex items-center justify-center shrink-0">
                           0{idx + 1}
                         </span>
                         <h4 className="text-sm sm:text-base font-bold text-white font-display">
                           {item.sign}
                         </h4>
                       </div>
-                      <span className="text-xs text-[#FF7777] font-semibold">
+                      <span className="text-xs text-[#FF7777] font-semibold shrink-0">
                         {isExpanded ? 'Less' : 'More'}
                       </span>
                     </div>
@@ -197,7 +201,7 @@ export const WarningSignsSection: React.FC = () => {
                         </p>
                       </div>
                     )}
-                  </div>
+                  </button>
                 );
               })}
             </div>

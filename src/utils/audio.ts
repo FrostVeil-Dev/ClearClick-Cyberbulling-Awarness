@@ -1,12 +1,169 @@
 // Web Audio API procedural sound synthesizer (Zero external asset dependencies)
 
+export type SoundType =
+  | 'click'
+  | 'success'
+  | 'transform'
+  | 'notification'
+  | 'flip'
+  | 'quizCorrect'
+  | 'quizIncorrect'
+  | 'pledgeComplete';
+
+export interface SoundNote {
+  waveform: OscillatorType;
+  startFreq: number;
+  endFreq?: number;
+  freqRamp?: 'exponential' | 'step';
+  delay: number;
+  duration: number;
+  gain: number;
+  lowpassHz?: number;
+}
+
+export const SOUND_PRESETS: Record<SoundType, readonly SoundNote[]> = {
+  click: [
+    {
+      waveform: 'sine',
+      startFreq: 480,
+      endFreq: 320,
+      freqRamp: 'exponential',
+      delay: 0,
+      duration: 0.05,
+      gain: 0.04
+    }
+  ],
+  success: [
+    { waveform: 'triangle', startFreq: 523.25, delay: 0, duration: 0.25, gain: 0.05 },
+    { waveform: 'triangle', startFreq: 659.25, delay: 0.07, duration: 0.25, gain: 0.05 },
+    { waveform: 'triangle', startFreq: 783.99, delay: 0.14, duration: 0.25, gain: 0.05 },
+    { waveform: 'triangle', startFreq: 1046.5, delay: 0.21, duration: 0.25, gain: 0.05 }
+  ],
+  transform: [
+    {
+      waveform: 'sine',
+      startFreq: 340,
+      endFreq: 880,
+      freqRamp: 'exponential',
+      delay: 0,
+      duration: 0.45,
+      gain: 0.04
+    }
+  ],
+  notification: [
+    {
+      waveform: 'sine',
+      startFreq: 587.33,
+      endFreq: 880,
+      freqRamp: 'step',
+      delay: 0,
+      duration: 0.2,
+      gain: 0.03
+    }
+  ],
+  flip: [
+    {
+      waveform: 'sine',
+      startFreq: 260,
+      endFreq: 420,
+      freqRamp: 'exponential',
+      delay: 0,
+      duration: 0.08,
+      gain: 0.03
+    }
+  ],
+  // Subtle two-note ascending confirmation chime for correct quiz answers
+  quizCorrect: [
+    {
+      waveform: 'sine',
+      startFreq: 659.25, // E5
+      delay: 0,
+      duration: 0.11,
+      gain: 0.032
+    },
+    {
+      waveform: 'sine',
+      startFreq: 880, // A5
+      delay: 0.065,
+      duration: 0.16,
+      gain: 0.038
+    }
+  ],
+  // Gentle, non-jarring descending cue for incorrect quiz answers
+  quizIncorrect: [
+    {
+      waveform: 'triangle',
+      startFreq: 329.63, // E4
+      delay: 0,
+      duration: 0.11,
+      gain: 0.028,
+      lowpassHz: 900
+    },
+    {
+      waveform: 'triangle',
+      startFreq: 261.63, // C4
+      delay: 0.075,
+      duration: 0.17,
+      gain: 0.024,
+      lowpassHz: 750
+    }
+  ],
+  // Warm celebratory chord arpeggio for completing and signing the Digital Pledge
+  pledgeComplete: [
+    {
+      waveform: 'triangle',
+      startFreq: 523.25, // C5
+      delay: 0,
+      duration: 0.28,
+      gain: 0.04,
+      lowpassHz: 2400
+    },
+    {
+      waveform: 'triangle',
+      startFreq: 659.25, // E5
+      delay: 0.065,
+      duration: 0.28,
+      gain: 0.04,
+      lowpassHz: 2400
+    },
+    {
+      waveform: 'triangle',
+      startFreq: 783.99, // G5
+      delay: 0.13,
+      duration: 0.3,
+      gain: 0.042,
+      lowpassHz: 2600
+    },
+    {
+      waveform: 'sine',
+      startFreq: 1046.5, // C6
+      delay: 0.195,
+      duration: 0.42,
+      gain: 0.045
+    },
+    {
+      waveform: 'sine',
+      startFreq: 1174.66, // D6 subtle upper shimmer
+      delay: 0.25,
+      duration: 0.38,
+      gain: 0.022
+    }
+  ]
+};
+
+export function getSoundPreset(type: SoundType): readonly SoundNote[] {
+  return SOUND_PRESETS[type];
+}
+
 let audioCtx: AudioContext | null = null;
 let isMuted = false;
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   if (!audioCtx) {
-    const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioContextClass =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (AudioContextClass) {
       audioCtx = new AudioContextClass();
     }
@@ -26,78 +183,53 @@ export function getAudioMuted(): boolean {
   return isMuted;
 }
 
-export function playSound(type: 'click' | 'success' | 'transform' | 'notification' | 'flip'): void {
+export function setAudioMuted(muted: boolean): void {
+  isMuted = muted;
+}
+
+export function playSound(type: SoundType, ctxOverride?: AudioContext | null): void {
   if (isMuted) return;
-  const ctx = getAudioContext();
+  const ctx = ctxOverride !== undefined ? ctxOverride : getAudioContext();
   if (!ctx) return;
 
+  const preset = getSoundPreset(type);
   const now = ctx.currentTime;
 
   try {
-    if (type === 'click') {
+    preset.forEach((note) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(480, now);
-      osc.frequency.exponentialRampToValueAtTime(320, now + 0.05);
-      gain.gain.setValueAtTime(0.04, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.05);
-    } else if (type === 'success') {
-      const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
-      notes.forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, now + idx * 0.07);
-        gain.gain.setValueAtTime(0.05, now + idx * 0.07);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.25);
+      const startAt = now + note.delay;
+      const stopAt = startAt + note.duration;
+
+      osc.type = note.waveform;
+      osc.frequency.setValueAtTime(note.startFreq, startAt);
+
+      if (note.endFreq !== undefined) {
+        if (note.freqRamp === 'step') {
+          osc.frequency.setValueAtTime(note.endFreq, startAt + Math.min(0.08, note.duration * 0.5));
+        } else {
+          osc.frequency.exponentialRampToValueAtTime(note.endFreq, stopAt);
+        }
+      }
+
+      gain.gain.setValueAtTime(note.gain, startAt);
+      gain.gain.exponentialRampToValueAtTime(0.001, stopAt);
+
+      if (note.lowpassHz && typeof ctx.createBiquadFilter === 'function') {
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(note.lowpassHz, startAt);
+        osc.connect(filter);
+        filter.connect(gain);
+      } else {
         osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + idx * 0.07);
-        osc.stop(now + idx * 0.07 + 0.25);
-      });
-    } else if (type === 'transform') {
-      // Soft uplifting chime for negative -> positive message transform
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(340, now);
-      osc.frequency.exponentialRampToValueAtTime(880, now + 0.4);
-      gain.gain.setValueAtTime(0.04, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-      osc.connect(gain);
+      }
+
       gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.45);
-    } else if (type === 'notification') {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(587.33, now); // D5
-      osc.frequency.setValueAtTime(880, now + 0.08); // A5
-      gain.gain.setValueAtTime(0.03, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.2);
-    } else if (type === 'flip') {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(260, now);
-      osc.frequency.exponentialRampToValueAtTime(420, now + 0.08);
-      gain.gain.setValueAtTime(0.03, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.08);
-    }
+      osc.start(startAt);
+      osc.stop(stopAt);
+    });
   } catch {
     // Ignore audio autoplay restrictions
   }

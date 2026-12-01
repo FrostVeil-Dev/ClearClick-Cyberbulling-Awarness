@@ -4,13 +4,10 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import {
-  Camera,
   ChevronDown,
   ChevronUp,
-  Cpu,
   Flame,
   Gamepad2,
-  Layers,
   Lock,
   MessageSquare,
   RefreshCw,
@@ -18,23 +15,18 @@ import {
   Shield,
   ShieldCheck,
   Sparkles,
-  X,
 } from 'lucide-react';
 import { playSound } from '../utils/audio';
 import {
-  CAMERA_PRESETS,
   CHASSIS_FINISHES,
-  HARDWARE_HOTSPOTS,
+  DEFAULT_SHOWCASE_CAMERA,
   PHONE_SCENARIOS,
-  clampExplodeFactor,
-  getCameraPresetById,
   getFinishById,
-  getHotspotById,
   getStageVisualProfile,
 } from './phone3d/scenarios';
 import { drawPhoneScreen } from './phone3d/screenRenderer';
 import { buildPhoneModel, BuiltPhoneRig } from './phone3d/phoneGeometry';
-import { CameraPresetId, FinishId, HotspotId, StoryStage } from './phone3d/types';
+import { FinishId, StoryStage } from './phone3d/types';
 
 interface Hero3DPhoneProps {
   onTransformCallback?: () => void;
@@ -48,9 +40,6 @@ const _curSpherical = new THREE.Spherical();
 const _tgtSpherical = new THREE.Spherical();
 const _moodColorTarget = new THREE.Color();
 const _ringColorTarget = new THREE.Color();
-const _rayMouse = new THREE.Vector2();
-const _raycaster = new THREE.Raycaster();
-_raycaster.layers.set(1);
 
 export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback }) => {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -60,10 +49,7 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
 
   const [activeScenarioIdx, setActiveScenarioIdx] = useState(0);
   const [storyStage, setStoryStage] = useState<StoryStage>('hurtful');
-  const [explodeFactor, setExplodeFactor] = useState(0);
   const [finishId, setFinishId] = useState<FinishId>('obsidian');
-  const [cameraPresetId, setCameraPresetId] = useState<CameraPresetId>('showcase');
-  const [activeHotspotId, setActiveHotspotId] = useState<HotspotId | null>(null);
   const [autoRotate, setAutoRotate] = useState(true);
   const [drawerExpanded, setDrawerExpanded] = useState(true);
   const [hudVisible, setHudVisible] = useState(true);
@@ -74,9 +60,6 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
 
   const storyStageRef = useRef<StoryStage>(storyStage);
   storyStageRef.current = storyStage;
-
-  const explodeTargetRef = useRef(explodeFactor);
-  explodeTargetRef.current = explodeFactor;
 
   const autoRotateRef = useRef(autoRotate);
   autoRotateRef.current = autoRotate;
@@ -90,15 +73,14 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
     look: [number, number, number];
   }>({
     active: false,
-    pos: getCameraPresetById('showcase').position,
-    look: getCameraPresetById('showcase').target,
+    pos: DEFAULT_SHOWCASE_CAMERA.position,
+    look: DEFAULT_SHOWCASE_CAMERA.target,
   });
 
   const pulseBurstRef = useRef(0);
   const screenCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const screenTextureRef = useRef<THREE.CanvasTexture | null>(null);
   const phoneRigRef = useRef<BuiltPhoneRig | null>(null);
-  const onHotspotSelectFromCanvasRef = useRef<(id: HotspotId) => void>(() => {});
 
   const refreshScreen = (scenarioIdx: number, stage: StoryStage, phase = 0) => {
     const canvas = screenCanvasRef.current;
@@ -107,38 +89,6 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
     if (screenTextureRef.current) {
       screenTextureRef.current.needsUpdate = true;
     }
-  };
-
-  const applyCameraPreset = (presetId: CameraPresetId, skipSound = false) => {
-    const preset = getCameraPresetById(presetId);
-    setCameraPresetId(preset.id);
-    cameraGoalRef.current = {
-      active: true,
-      pos: preset.position,
-      look: preset.target,
-    };
-    if (preset.id === 'exploded') {
-      setExplodeFactor(1);
-      setAutoRotate(false);
-    } else if (preset.id === 'front' || preset.id === 'rear-optics' || preset.id === 'profile') {
-      setAutoRotate(false);
-    }
-    if (!skipSound) playSound('click');
-  };
-
-  const handleSelectHotspot = (hotspotId: HotspotId, fromCanvas = false) => {
-    const hotspot = getHotspotById(hotspotId);
-    if (!hotspot) return;
-    playSound(fromCanvas ? 'notification' : 'click');
-    setActiveHotspotId((prev) => (prev === hotspotId && !fromCanvas ? null : hotspotId));
-    applyCameraPreset(hotspot.cameraPreset, true);
-    if (typeof hotspot.requiresExplode === 'number') {
-      setExplodeFactor(clampExplodeFactor(hotspot.requiresExplode));
-    }
-  };
-
-  onHotspotSelectFromCanvasRef.current = (id: HotspotId) => {
-    handleSelectHotspot(id, true);
   };
 
   const handleTransform = () => {
@@ -185,20 +135,14 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
     phoneRigRef.current?.applyFinish(finish);
   };
 
-  const handleExplodeChange = (nextVal: number) => {
-    const clamped = clampExplodeFactor(nextVal);
-    setExplodeFactor(clamped);
-    if (clamped > 0.15 && cameraPresetId === 'front') {
-      applyCameraPreset('exploded', true);
-    }
-  };
-
   const handleResetView = () => {
     playSound('flip');
-    setExplodeFactor(0);
-    setActiveHotspotId(null);
     setAutoRotate(true);
-    applyCameraPreset('showcase', true);
+    cameraGoalRef.current = {
+      active: true,
+      pos: DEFAULT_SHOWCASE_CAMERA.position,
+      look: DEFAULT_SHOWCASE_CAMERA.target,
+    };
   };
 
   useEffect(() => {
@@ -234,8 +178,7 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
-    const initialPreset = getCameraPresetById('showcase');
-    camera.position.set(...initialPreset.position);
+    camera.position.set(...DEFAULT_SHOWCASE_CAMERA.position);
 
     const renderer = new THREE.WebGLRenderer({
       alpha: true,
@@ -333,11 +276,13 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
     // OrbitControls for full 360 inspection
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = !isSoftwareGl;
-    controls.dampingFactor = 0.06;
+    controls.dampingFactor = 0.052;
+    controls.rotateSpeed = 0.78;
+    controls.zoomSpeed = 0.85;
     controls.enablePan = false;
     controls.minDistance = 4.5;
     controls.maxDistance = 13.0;
-    controls.target.set(...initialPreset.target);
+    controls.target.set(...DEFAULT_SHOWCASE_CAMERA.target);
     controls.update();
 
     const onControlsStart = () => {
@@ -351,50 +296,7 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
       renderer.compile(scene, camera);
     }
 
-    // Raycaster click vs drag handling
-    let pointerDownX = 0;
-    let pointerDownY = 0;
-
-    const onPointerDown = (e: PointerEvent) => {
-      pointerDownX = e.clientX;
-      pointerDownY = e.clientY;
-    };
-
-    const onPointerUp = (e: PointerEvent) => {
-      const dist = Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY);
-      if (dist > 6) return;
-
-      const rect = renderer.domElement.getBoundingClientRect();
-      _rayMouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      _rayMouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-
-      _raycaster.setFromCamera(_rayMouse, camera);
-      const hits = _raycaster.intersectObjects(phoneRig.interactables, false);
-      if (hits.length > 0) {
-        const hotspotId = hits[0].object.userData.hotspotId as HotspotId | undefined;
-        if (hotspotId) {
-          onHotspotSelectFromCanvasRef.current(hotspotId);
-        }
-      }
-    };
-
-    let lastHoverCheck = 0;
-    const onPointerMove = (e: PointerEvent) => {
-      const now = performance.now();
-      if (now - lastHoverCheck < 75) return;
-      lastHoverCheck = now;
-
-      const rect = renderer.domElement.getBoundingClientRect();
-      _rayMouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      _rayMouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-      _raycaster.setFromCamera(_rayMouse, camera);
-      const hits = _raycaster.intersectObjects(phoneRig.interactables, false);
-      renderer.domElement.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
-    };
-
-    renderer.domElement.addEventListener('pointerdown', onPointerDown);
-    renderer.domElement.addEventListener('pointerup', onPointerUp);
-    renderer.domElement.addEventListener('pointermove', onPointerMove);
+    renderer.domElement.style.cursor = 'grab';
 
     // Resize Observer
     const onResize = () => {
@@ -410,7 +312,6 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
     // Loop State
     let frameId = 0;
     let isDisposed = false;
-    let currentExplode = 0;
     let pulseScale = 0;
     let lastTime = performance.now();
     const startTime = lastTime;
@@ -460,22 +361,15 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
         phoneRig.root.rotation.y = THREE.MathUtils.damp(phoneRig.root.rotation.y, 0, 7, delta);
       }
 
-      // 2. Smooth Exponential Damping for 5-Layer Exploded Stack
-      currentExplode = THREE.MathUtils.damp(currentExplode, explodeTargetRef.current, 7.5, delta);
-      phoneRig.layers.backLayer.position.z = -1.55 * currentExplode;
-      phoneRig.layers.chassisLayer.position.z = -0.55 * currentExplode;
-      phoneRig.layers.coreLayer.position.z = 0.35 * currentExplode;
-      phoneRig.layers.screenLayer.position.z = 1.25 * currentExplode;
-      phoneRig.layers.glassLayer.position.z = 1.95 * currentExplode;
-
-      // 3. Smooth Spherical Camera Preset Glide (orbits cleanly around phone without clipping)
+      // 2. Smooth Spherical Camera Preset Glide (orbits cleanly around phone without clipping)
       if (cameraGoalRef.current.active) {
         _camTargetPos.set(...cameraGoalRef.current.pos);
         _camTargetLook.set(...cameraGoalRef.current.look);
 
-        controls.target.x = THREE.MathUtils.damp(controls.target.x, _camTargetLook.x, 7.5, delta);
-        controls.target.y = THREE.MathUtils.damp(controls.target.y, _camTargetLook.y, 7.5, delta);
-        controls.target.z = THREE.MathUtils.damp(controls.target.z, _camTargetLook.z, 7.5, delta);
+        const camDamp = 6.2;
+        controls.target.x = THREE.MathUtils.damp(controls.target.x, _camTargetLook.x, camDamp, delta);
+        controls.target.y = THREE.MathUtils.damp(controls.target.y, _camTargetLook.y, camDamp, delta);
+        controls.target.z = THREE.MathUtils.damp(controls.target.z, _camTargetLook.z, camDamp, delta);
 
         _camOffset.copy(camera.position).sub(controls.target);
         _curSpherical.setFromVector3(_camOffset);
@@ -487,14 +381,14 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
         while (dTheta > Math.PI) dTheta -= Math.PI * 2;
         while (dTheta < -Math.PI) dTheta += Math.PI * 2;
 
-        _curSpherical.radius = THREE.MathUtils.damp(_curSpherical.radius, _tgtSpherical.radius, 7.5, delta);
-        _curSpherical.phi = THREE.MathUtils.damp(_curSpherical.phi, _tgtSpherical.phi, 7.5, delta);
-        _curSpherical.theta += dTheta * (1 - Math.exp(-7.5 * delta));
+        _curSpherical.radius = THREE.MathUtils.damp(_curSpherical.radius, _tgtSpherical.radius, camDamp, delta);
+        _curSpherical.phi = THREE.MathUtils.damp(_curSpherical.phi, _tgtSpherical.phi, camDamp, delta);
+        _curSpherical.theta += dTheta * (1 - Math.exp(-camDamp * delta));
 
         _camOffset.setFromSpherical(_curSpherical);
         camera.position.copy(controls.target).add(_camOffset);
 
-        if (camera.position.distanceTo(_camTargetPos) < 0.08 && Math.abs(dTheta) < 0.03) {
+        if (camera.position.distanceTo(_camTargetPos) < 0.015 && Math.abs(dTheta) < 0.008) {
           camera.position.copy(_camTargetPos);
           controls.target.copy(_camTargetLook);
           cameraGoalRef.current.active = false;
@@ -556,6 +450,7 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
       const orbitRate = stage === 'escalated' ? 0.72 : stage === 'supportive' ? 0.28 : 0.16;
       const pCount = angles.length;
 
+      const colorStep = 1 - Math.exp(-6 * delta);
       for (let i = 0; i < pCount; i++) {
         const a = angles[i] + elapsed * orbitRate * (i % 2 === 0 ? 1 : -0.75);
         const r = radii[i] + Math.sin(elapsed * 1.4 + i) * (stage === 'escalated' ? 0.25 : 0.08);
@@ -567,9 +462,9 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
         );
         colAttr.setXYZ(
           i,
-          THREE.MathUtils.lerp(colAttr.getX(i), _ringColorTarget.r, 0.08),
-          THREE.MathUtils.lerp(colAttr.getY(i), _ringColorTarget.g, 0.08),
-          THREE.MathUtils.lerp(colAttr.getZ(i), _ringColorTarget.b, 0.08)
+          THREE.MathUtils.lerp(colAttr.getX(i), _ringColorTarget.r, colorStep),
+          THREE.MathUtils.lerp(colAttr.getY(i), _ringColorTarget.g, colorStep),
+          THREE.MathUtils.lerp(colAttr.getZ(i), _ringColorTarget.b, colorStep)
         );
       }
       posAttr.needsUpdate = true;
@@ -600,9 +495,6 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
       controls.removeEventListener('start', onControlsStart);
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
-      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
-      renderer.domElement.removeEventListener('pointerup', onPointerUp);
-      renderer.domElement.removeEventListener('pointermove', onPointerMove);
 
       controls.dispose();
       phoneRig.dispose();
@@ -618,7 +510,7 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
 
   const activeScenario = PHONE_SCENARIOS[activeScenarioIdx] ?? PHONE_SCENARIOS[0];
   const stageProfile = getStageVisualProfile(storyStage);
-  const activeHotspot = getHotspotById(activeHotspotId);
+  const activeFinish = getFinishById(finishId);
 
   return (
     <div
@@ -626,10 +518,7 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
       data-testid="hero-3d-showcase"
       data-scenario={activeScenario.id}
       data-stage={storyStage}
-      data-explode={explodeFactor.toFixed(2)}
       data-finish={finishId}
-      data-camera={cameraPresetId}
-      data-hotspot={activeHotspotId ?? 'none'}
     >
       {/* 3D WebGL Viewport Container */}
       <div className="relative w-full h-[500px] sm:h-[560px] rounded-3xl border border-[#1E2C4A]/80 bg-[#080D1B]/40 overflow-hidden">
@@ -638,7 +527,7 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
           ref={mountRef}
           data-testid="hero-3d-canvas-mount"
           className="w-full h-full"
-          aria-label="Interactive 3D smartphone hardware and digital respect simulator. Drag to orbit 360 degrees, scroll to zoom, or click hardware components to inspect."
+          aria-label="Interactive 3D smartphone digital respect simulator. Drag to orbit 360 degrees or scroll to zoom."
         />
 
         {/* WebGL Fallback or Context Lost Guard */}
@@ -744,14 +633,12 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
 
           <div className="h-4 w-px bg-[#1E2C4A] shrink-0" />
 
-          
-
           <button
             type="button"
             onClick={handleResetView}
             className="p-1.5 rounded-full text-[#A7B3C9] hover:text-white hover:bg-[#141F35] transition-colors cursor-pointer shrink-0"
-            title="Reset 3D camera and layers"
-            aria-label="Reset 3D camera and layers"
+            title="Reset 3D camera"
+            aria-label="Reset 3D camera"
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
@@ -771,42 +658,6 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
           </button>
         </div>
       </div>
-
-      {/* Active 3D Hotspot Educational Insight Card (Placed below viewport so 3D phone is 100% unobstructed) */}
-      {activeHotspot && (
-        <div
-          className="w-full mt-3 bg-[#0D1528] border border-[#53D8FF]/45 rounded-2xl p-3.5 shadow-xl"
-          data-testid="hotspot-insight-card"
-        >
-          <div className="flex items-start justify-between gap-2 mb-1.5">
-            <div>
-              <p className="text-[11px] font-mono uppercase tracking-wider text-[#53D8FF]">
-                {activeHotspot.badge}
-              </p>
-              <h4 className="text-sm font-bold text-white">{activeHotspot.title}</h4>
-            </div>
-            <button
-              type="button"
-              onClick={() => setActiveHotspotId(null)}
-              className="p-1 rounded-lg text-[#A7B3C9] hover:text-white hover:bg-[#141F35] cursor-pointer"
-              aria-label="Close hardware safety insight"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          <p className="text-xs text-[#CBD5E1] leading-relaxed mb-2">{activeHotspot.takeaway}</p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
-            {activeHotspot.checklist.map((item) => (
-              <div
-                key={item}
-                className="text-[11px] text-[#69E6B1] bg-[#090F1E] border border-[#1E2C4A] rounded-lg px-2.5 py-1.5 leading-snug"
-              >
-                {item}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
       {/* Collapsible Unified Studio Dock Below Viewport (Zero Viewport Occlusion) */}
       {drawerExpanded && (
@@ -839,78 +690,14 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
             })}
           </div>
 
-          {/* Row 2: Exploded Stack Slider & Camera Presets */}
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center pt-1 border-t border-[#1E2C4A]/70">
-            <div className="sm:col-span-5 flex items-center gap-2.5">
-              <label
-                htmlFor="phone-explode-slider"
-                className="text-[11px] font-semibold text-[#A7B3C9] whitespace-nowrap"
-              >
-                Layers {Math.round(explodeFactor * 100)}%
-              </label>
-              <input
-                id="phone-explode-slider"
-                type="range"
-                min={0}
-                max={100}
-                value={Math.round(explodeFactor * 100)}
-                onChange={(e) => handleExplodeChange(Number(e.target.value) / 100)}
-                className="w-full accent-[#53D8FF] cursor-pointer h-1.5 bg-[#141F35] rounded-lg"
-              />
+          {/* Row 2: Chassis Material Finishes */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#1E2C4A]/70">
+            <div className="flex items-center gap-2 text-[11px]">
+              <span className="font-semibold text-[#A7B3C9]">Chassis Finish:</span>
+              <span className="font-mono text-white">{activeFinish.label}</span>
             </div>
 
-            <div className="sm:col-span-7 flex flex-wrap items-center justify-end gap-1">
-              <Camera className="w-3.5 h-3.5 text-[#A7B3C9] mr-1 hidden sm:block" />
-              {CAMERA_PRESETS.map((preset) => {
-                const isCam = cameraPresetId === preset.id;
-                return (
-                  <button
-                    type="button"
-                    key={preset.id}
-                    onClick={() => applyCameraPreset(preset.id)}
-                    aria-pressed={isCam}
-                    className={`px-2 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
-                      isCam
-                        ? 'bg-[#53D8FF]/20 text-[#53D8FF] border border-[#53D8FF]/40'
-                        : 'bg-[#090F1E] text-[#A7B3C9] hover:text-white border border-[#1E2C4A]'
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Row 3: Inspect Safety Hotspots + Chassis Material Finishes */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#1E2C4A]/70">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#A7B3C9] mr-1">
-                <Cpu className="w-3.5 h-3.5 text-[#53D8FF]" />
-                <span>Inspect:</span>
-              </span>
-              {HARDWARE_HOTSPOTS.map((hs) => {
-                const isSelected = activeHotspotId === hs.id;
-                return (
-                  <button
-                    type="button"
-                    key={hs.id}
-                    onClick={() => handleSelectHotspot(hs.id)}
-                    aria-pressed={isSelected}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#69E6B1]/20 text-[#69E6B1] border border-[#69E6B1]/50'
-                        : 'bg-[#090F1E] text-[#A7B3C9] hover:text-white border border-[#1E2C4A]'
-                    }`}
-                  >
-                    {hs.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-semibold text-[#A7B3C9] mr-0.5">Finish:</span>
+            <div className="flex items-center gap-2">
               {CHASSIS_FINISHES.map((fin) => {
                 const isFin = finishId === fin.id;
                 return (

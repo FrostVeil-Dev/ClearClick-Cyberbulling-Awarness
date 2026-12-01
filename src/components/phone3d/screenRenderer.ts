@@ -184,9 +184,11 @@ export function drawPhoneScreen(
   ctx.fill();
 
   ctx.fillStyle = '#080D1B';
-  ctx.font = '800 28px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  ctx.font = '800 26px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(activeData.sender.charAt(0).toUpperCase(), cardX + 58, cardY + 76);
+  const personMatch = activeData.sender.match(/^Person\s+(\d+)/i);
+  const avatarText = personMatch ? `P${personMatch[1]}` : activeData.sender.charAt(0).toUpperCase();
+  ctx.fillText(avatarText, cardX + 58, cardY + 75);
   ctx.textAlign = 'left';
 
   // Sender & Handle

@@ -1,24 +1,32 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   ShieldCheck,
-  CheckCircle2,
   Download,
   Printer,
   RotateCcw,
   Sparkles,
-  Heart,
-  Award,
-  Check,
-  Palette
+  Copy,
+  Check
 } from 'lucide-react';
 import { PLEDGE_STATEMENTS } from '../data/contentData';
 import { isPledgeValid, formatPledgeDate } from '../utils/logic';
 import { playSound } from '../utils/audio';
+import {
+  buildPlatformShareUrl,
+  CertificateTheme,
+  copyTextToClipboard,
+  formatCertificateClipboardText,
+  PledgeCertificateSummary
+} from '../utils/share';
 import confetti from 'canvas-confetti';
 
-type CertificateTheme = 'cyan' | 'violet' | 'emerald';
+interface DigitalPledgeSectionProps {
+  onCertificateChange?: (certificate: PledgeCertificateSummary | null) => void;
+}
 
-export const DigitalPledgeSection: React.FC = () => {
+export const DigitalPledgeSection: React.FC<DigitalPledgeSectionProps> = ({
+  onCertificateChange
+}) => {
   const [selectedPledges, setSelectedPledges] = useState<string[]>(
     PLEDGE_STATEMENTS.map((p) => p.id) // Default all selected
   );
@@ -26,6 +34,16 @@ export const DigitalPledgeSection: React.FC = () => {
   const [certificateTheme, setCertificateTheme] = useState<CertificateTheme>('cyan');
   const [pledgeGenerated, setPledgeGenerated] = useState(false);
   const [generatedDate, setGeneratedDate] = useState<Date>(new Date());
+  const [copiedCert, setCopiedCert] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleTogglePledge = (id: string) => {
     playSound('click');
@@ -43,9 +61,23 @@ export const DigitalPledgeSection: React.FC = () => {
 
   const handleGeneratePledge = () => {
     if (!isPledgeValid(selectedPledges, 3)) return;
-    playSound('success');
-    setGeneratedDate(new Date());
+    playSound('pledgeComplete');
+    const now = new Date();
+    setGeneratedDate(now);
     setPledgeGenerated(true);
+
+    const chosenStatements = PLEDGE_STATEMENTS.filter((p) =>
+      selectedPledges.includes(p.id)
+    ).map((p) => p.text);
+
+    onCertificateChange?.({
+      recipientName: pledgerName.trim() || 'A Mindful Digital Citizen',
+      theme: certificateTheme,
+      commitmentCount: chosenStatements.length,
+      commitments: chosenStatements,
+      confirmedAtIso: now.toISOString(),
+      confirmedDateLabel: formatPledgeDate(now)
+    });
 
     try {
       confetti({
@@ -66,7 +98,9 @@ export const DigitalPledgeSection: React.FC = () => {
   const handleReset = () => {
     playSound('click');
     setPledgeGenerated(false);
+    setCopiedCert(false);
     setSelectedPledges(PLEDGE_STATEMENTS.map((p) => p.id));
+    onCertificateChange?.(null);
   };
 
   const handleDownloadCertificate = () => {
@@ -186,6 +220,38 @@ export const DigitalPledgeSection: React.FC = () => {
   const handlePrint = () => {
     playSound('click');
     window.print();
+  };
+
+  const handleCopyCertificate = async () => {
+    const chosenStatements = PLEDGE_STATEMENTS.filter((p) =>
+      selectedPledges.includes(p.id)
+    ).map((p) => p.text);
+
+    const platformUrl = buildPlatformShareUrl(
+      window.location.origin,
+      window.location.pathname
+    );
+    const text = formatCertificateClipboardText(
+      {
+        recipientName: pledgerName.trim() || 'A Mindful Digital Citizen',
+        theme: certificateTheme,
+        commitmentCount: chosenStatements.length,
+        commitments: chosenStatements,
+        confirmedAtIso: generatedDate.toISOString(),
+        confirmedDateLabel: formatPledgeDate(generatedDate)
+      },
+      platformUrl
+    );
+
+    const ok = await copyTextToClipboard(text);
+    if (ok) {
+      playSound('quizCorrect');
+      setCopiedCert(true);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => setCopiedCert(false), 2600);
+    }
   };
 
   const displayName = pledgerName.trim() || 'A Mindful Digital Citizen';
@@ -427,6 +493,7 @@ export const DigitalPledgeSection: React.FC = () => {
             {/* Action Bar */}
             <div className="flex flex-wrap items-center justify-center gap-4">
               <button
+                type="button"
                 onClick={handleDownloadCertificate}
                 className="flex items-center gap-2 px-6 py-3.5 bg-[#53D8FF] hover:bg-[#6be0ff] text-[#080D1B] font-bold text-sm rounded-xl transition-all shadow-md cursor-pointer"
               >
@@ -435,6 +502,25 @@ export const DigitalPledgeSection: React.FC = () => {
               </button>
 
               <button
+                type="button"
+                data-testid="pledge-copy-certificate-btn"
+                onClick={handleCopyCertificate}
+                className={`flex items-center gap-2 px-6 py-3.5 border font-semibold text-sm rounded-xl transition-all cursor-pointer ${
+                  copiedCert
+                    ? 'bg-[#69E6B1]/15 border-[#69E6B1]/60 text-[#69E6B1]'
+                    : 'bg-[#141F35] hover:bg-[#1A2846] text-white border-[#1E2C4A]'
+                }`}
+              >
+                {copiedCert ? (
+                  <Check className="w-4 h-4" />
+                ) : (
+                  <Copy className="w-4 h-4 text-[#53D8FF]" />
+                )}
+                <span>{copiedCert ? 'Certificate Copied' : 'Copy Certificate'}</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={handlePrint}
                 className="flex items-center gap-2 px-6 py-3.5 bg-[#141F35] hover:bg-[#1A2846] text-white border border-[#1E2C4A] font-semibold text-sm rounded-xl transition-all cursor-pointer"
               >
@@ -443,6 +529,7 @@ export const DigitalPledgeSection: React.FC = () => {
               </button>
 
               <button
+                type="button"
                 onClick={handleReset}
                 className="flex items-center gap-2 px-6 py-3.5 bg-transparent hover:bg-white/5 text-[#A7B3C9] hover:text-white text-sm rounded-xl transition-all cursor-pointer"
               >

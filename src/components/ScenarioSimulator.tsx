@@ -134,8 +134,8 @@ export const ScenarioSimulator: React.FC = () => {
             {/* Stepper Progress Bar */}
             <div className="w-full bg-[#141F35] h-1.5 rounded-full mb-8 overflow-hidden">
               <div
-                className="bg-gradient-to-r from-[#53D8FF] via-[#8B7CFF] to-[#69E6B1] h-full transition-all duration-300"
-                style={{ width: `${((currentScenarioIndex + (hasSubmittedCurrent ? 1 : 0.5)) / totalScenarios) * 100}%` }}
+                className="w-full bg-gradient-to-r from-[#53D8FF] via-[#8B7CFF] to-[#69E6B1] h-full origin-left transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                style={{ transform: `scaleX(${(currentScenarioIndex + (hasSubmittedCurrent ? 1 : 0.5)) / totalScenarios})` }}
               />
             </div>
 

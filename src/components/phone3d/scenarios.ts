@@ -1,10 +1,6 @@
 import {
-  CameraPreset,
-  CameraPresetId,
   ChassisFinish,
   FinishId,
-  HardwareHotspot,
-  HotspotId,
   ScenarioData,
   StoryStage,
 } from './types';
@@ -16,8 +12,8 @@ export const PHONE_SCENARIOS: ScenarioData[] = [
     icon: 'chat',
     contextTag: 'Classroom Group Thread',
     hurtful: {
-      sender: 'Anonymous Member',
-      handle: '@anon_user92',
+      sender: 'Person 1',
+      handle: '@person_1',
       sub: 'Group DM · 14 peers watching',
       lines: [
         '"Nobody wants you in',
@@ -29,8 +25,8 @@ export const PHONE_SCENARIOS: ScenarioData[] = [
       statusLabel: 'Harassment Detected',
     },
     escalated: {
-      sender: 'Escalating Thread',
-      handle: '@anon_user92 + 3 others',
+      sender: 'Person 1 + Escalation',
+      handle: '@person_1 + 3 others',
       sub: 'Heat Rising · Public Screenshots',
       lines: [
         '"Haha look how mad they got!',
@@ -43,13 +39,13 @@ export const PHONE_SCENARIOS: ScenarioData[] = [
       statusLabel: 'Escalation Risk High',
     },
     supportive: {
-      sender: 'Maya & SafeNet Shield',
-      handle: '@maya_ally · Verified Peer',
+      sender: 'Person 2 & SafeNet Shield',
+      handle: '@person_2 · Verified Peer',
       sub: 'Upstander Active · Thread Protected',
       lines: [
         '"That message crossed the line.',
         'We value everyone here. I muted',
-        'the troll and saved evidence."',
+        'the account and saved proof."',
       ],
       actionTag: 'ALLY DEFENCE · HARM STOPPED',
       impactScore: 96,
@@ -62,8 +58,8 @@ export const PHONE_SCENARIOS: ScenarioData[] = [
     icon: 'gaming',
     contextTag: 'Ranked Squad Channel',
     hurtful: {
-      sender: 'Toxic Striker',
-      handle: '@toxic_striker',
+      sender: 'Person 3',
+      handle: '@person_3',
       sub: 'Squad Voice · 5 players online',
       lines: [
         '"Uninstall the game right now.',
@@ -75,13 +71,13 @@ export const PHONE_SCENARIOS: ScenarioData[] = [
       statusLabel: 'Verbal Abuse Flagged',
     },
     escalated: {
-      sender: 'Lobby Meltdown',
-      handle: '@toxic_striker + 2 mics',
+      sender: 'Person 3 + Lobby Meltdown',
+      handle: '@person_3 + 2 mics',
       sub: 'Match Abandoned · Mass Reports',
       lines: [
         '"Keep shouting back, clip it!',
         'Spamming your profile across',
-        'our Discord channel now."',
+        'our squad channel right now."',
       ],
       replyLine: 'You: "At least I am not cheating!"',
       actionTag: 'ARGUING EXTENDS TOXICITY',
@@ -89,8 +85,8 @@ export const PHONE_SCENARIOS: ScenarioData[] = [
       statusLabel: 'Channel Compromised',
     },
     supportive: {
-      sender: 'Marcus [Team Captain]',
-      handle: '@marcus_gg · Fairplay Ally',
+      sender: 'Person 4 [Team Captain]',
+      handle: '@person_4 · Fairplay Ally',
       sub: 'Player Muted · Report Logged',
       lines: [
         '"Good hustle on that objective.',
@@ -108,8 +104,8 @@ export const PHONE_SCENARIOS: ScenarioData[] = [
     icon: 'leak',
     contextTag: 'Private Story Repost',
     hurtful: {
-      sender: 'Burner Account',
-      handle: '@burner_drop_2',
+      sender: 'Person 5',
+      handle: '@person_5',
       sub: 'Public Story · Repost Alert',
       lines: [
         '"Look at this screenshot',
@@ -121,7 +117,7 @@ export const PHONE_SCENARIOS: ScenarioData[] = [
       statusLabel: 'Consent Violation',
     },
     escalated: {
-      sender: 'Viral Repost Loop',
+      sender: 'Person 5 · Viral Repost',
       handle: '18 forwards in 4 mins',
       sub: 'Alert · Amplified Exposure',
       lines: [
@@ -135,8 +131,8 @@ export const PHONE_SCENARIOS: ScenarioData[] = [
       statusLabel: 'Algorithmic Spread',
     },
     supportive: {
-      sender: 'Priya & 4 Upstanders',
-      handle: '@priya_safe · Rapid Response',
+      sender: 'Person 6 & 4 Upstanders',
+      handle: '@person_6 · Rapid Response',
       sub: 'Takedown Requested · Reported',
       lines: [
         '"Sharing private photos without',
@@ -186,104 +182,16 @@ export const CHASSIS_FINISHES: ChassisFinish[] = [
   },
 ];
 
-export const CAMERA_PRESETS: CameraPreset[] = [
-  {
-    id: 'showcase',
-    label: 'Hero',
-    position: [3.2, 0.85, 8.9],
-    target: [0, -0.05, 0],
-  },
-  {
-    id: 'front',
-    label: 'Screen',
-    position: [0, 0.05, 8.8],
-    target: [0, -0.05, 0],
-  },
-  {
-    id: 'rear-optics',
-    label: 'Cameras',
-    position: [-3.1, 1.45, -8.3],
-    target: [-0.2, 0.75, 0],
-  },
-  {
-    id: 'profile',
-    label: 'Edge',
-    position: [8.4, 0.45, 2.1],
-    target: [0, -0.05, 0],
-  },
-  {
-    id: 'exploded',
-    label: 'Layers',
-    position: [6.8, 1.85, 6.4],
-    target: [0, -0.05, 0.15],
-    defaultExplode: 1,
-  },
-];
-
-export const HARDWARE_HOTSPOTS: HardwareHotspot[] = [
-  {
-    id: 'display',
-    label: 'OLED Screen',
-    badge: 'Layer 02 · Communication Filter',
-    title: 'Think Before You Tap Send',
-    takeaway:
-      'Tone vanishes behind flat text. Pausing 10 seconds before replying prevents impulsive escalation and stops algorithms from amplifying hostility.',
-    checklist: [
-      'Read twice: could this be misread without voice tone?',
-      'Screenshot timestamps before blocking a bully',
-      'Use mute & restrict instead of public clapbacks',
-    ],
-    cameraPreset: 'front',
-    requiresExplode: 0.25,
-  },
-  {
-    id: 'shield-core',
-    label: 'Shield Core',
-    badge: 'Layer 03 · SafeNet Architecture',
-    title: 'Lock Privacy & Enable Upstander Defence',
-    takeaway:
-      'Strong account security and trusted peer allies stop 57% of harassment incidents within seconds when activated early.',
-    checklist: [
-      'Enable 2FA + limit who can tag or add you to chats',
-      'Check in privately with targeted friends ("I saw that, I am with you")',
-      'Preserve URLs & report directly to platform safety teams',
-    ],
-    cameraPreset: 'exploded',
-    requiresExplode: 1,
-  },
-  {
-    id: 'camera-array',
-    label: 'Triple Optics',
-    badge: 'Layer 01 · Consent & Media Ethics',
-    title: 'Ask Consent Before Capturing or Reposting',
-    takeaway:
-      'A single forwarded photo can spread faster than a retraction. Never screenshot, meme, or forward private moments without explicit permission.',
-    checklist: [
-      'Refuse to forward humiliating clips or private screenshots',
-      'Turn off automatic camera-roll location geotagging',
-      'Request immediate takedown when non-consensual media appears',
-    ],
-    cameraPreset: 'rear-optics',
-    requiresExplode: 0.2,
-  },
-];
-
-export function clampExplodeFactor(value: number): number {
-  if (!Number.isFinite(value)) return 0;
-  return Math.max(0, Math.min(1, value));
-}
+export const DEFAULT_SHOWCASE_CAMERA: {
+  position: [number, number, number];
+  target: [number, number, number];
+} = {
+  position: [3.2, 0.85, 8.9],
+  target: [0, -0.05, 0],
+};
 
 export function getFinishById(id: FinishId): ChassisFinish {
   return CHASSIS_FINISHES.find((f) => f.id === id) ?? CHASSIS_FINISHES[0];
-}
-
-export function getCameraPresetById(id: CameraPresetId): CameraPreset {
-  return CAMERA_PRESETS.find((p) => p.id === id) ?? CAMERA_PRESETS[0];
-}
-
-export function getHotspotById(id: HotspotId | null): HardwareHotspot | null {
-  if (!id) return null;
-  return HARDWARE_HOTSPOTS.find((h) => h.id === id) ?? null;
 }
 
 export function getStageVisualProfile(stage: StoryStage): {
