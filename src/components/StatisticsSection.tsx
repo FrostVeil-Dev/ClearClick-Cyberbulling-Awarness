@@ -48,7 +48,7 @@ export const StatisticsSection: React.FC = () => {
           {VERIFIED_STATISTICS.map((stat) => (
             <div
               key={stat.id}
-              className="bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-8 flex flex-col justify-between hover:border-[#53D8FF]/40 transition-all shadow-xl"
+              className="bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-8 flex flex-col justify-between glow-card shadow-xl"
             >
               <div>
                 <div className="flex items-center justify-between mb-4">

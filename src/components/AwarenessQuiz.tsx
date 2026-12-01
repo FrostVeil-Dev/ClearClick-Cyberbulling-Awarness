@@ -17,6 +17,7 @@ import {
 import { QUIZ_QUESTIONS } from '../data/contentData';
 import { calculateQuizScore, QuizResult } from '../utils/logic';
 import { playSound } from '../utils/audio';
+import { SmoothCollapse } from './SmoothCollapse';
 
 export const AwarenessQuiz: React.FC = () => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -121,77 +122,78 @@ export const AwarenessQuiz: React.FC = () => {
               />
             </div>
 
-            {/* Question Text */}
-            <h3 className="text-xl sm:text-2xl font-bold text-white mb-8 font-display leading-snug">
-              {question.question}
-            </h3>
+            {/* Question Body */}
+            <div key={question.id} className="cc-panel-swap">
+              <h3 className="text-xl sm:text-2xl font-bold text-white mb-8 font-display leading-snug">
+                {question.question}
+              </h3>
 
-            {/* 4 Choices */}
-            <div className="space-y-3.5 mb-8">
-              {question.options.map((opt) => {
-                const isSelected = currentAnswer === opt.id;
-                const isCorrect = opt.id === question.correctOptionId;
+              {/* 4 Choices */}
+              <div className="space-y-3.5 mb-8">
+                {question.options.map((opt) => {
+                  const isSelected = currentAnswer === opt.id;
+                  const isCorrect = opt.id === question.correctOptionId;
 
-                let cardStyle = 'bg-[#141F35] border-[#1E2C4A] text-[#F4F7FF] hover:border-[#53D8FF]/40 hover:bg-[#17243E]';
-                if (showExplanation) {
-                  if (isCorrect) {
-                    cardStyle = 'bg-[#0D242E] border-[#69E6B1] text-white';
-                  } else if (isSelected && !isCorrect) {
-                    cardStyle = 'bg-[#29141D] border-[#FF7777] text-white';
-                  } else {
-                    cardStyle = 'bg-[#0F172A] border-[#1E2C4A] text-[#A7B3C9] opacity-60';
+                  let cardStyle = 'bg-[#141F35] border-[#1E2C4A] text-[#F4F7FF] hover:border-[#53D8FF]/40 hover:bg-[#17243E]';
+                  if (showExplanation) {
+                    if (isCorrect) {
+                      cardStyle = 'bg-[#0D242E] border-[#69E6B1] text-white';
+                    } else if (isSelected && !isCorrect) {
+                      cardStyle = 'bg-[#29141D] border-[#FF7777] text-white';
+                    } else {
+                      cardStyle = 'bg-[#0F172A] border-[#1E2C4A] text-[#A7B3C9] opacity-60';
+                    }
                   }
-                }
 
-                return (
-                  <button
-                    key={opt.id}
-                    onClick={() => handleSelectOption(opt.id)}
-                    disabled={showExplanation}
-                    className={`w-full flex items-start gap-4 p-4 rounded-xl border text-left transition-all cursor-pointer ${cardStyle}`}
-                  >
-                    <span className="w-7 h-7 rounded-lg bg-[#080D1B] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 border border-[#1E2C4A]">
-                      {opt.id.slice(-1).toUpperCase()}
-                    </span>
-                    <span className="text-sm sm:text-base leading-relaxed flex-1">
-                      {opt.text}
-                    </span>
-                    {showExplanation && isCorrect && (
-                      <CheckCircle2 className="w-5 h-5 text-[#69E6B1] shrink-0 mt-0.5" />
-                    )}
-                    {showExplanation && isSelected && !isCorrect && (
-                      <XCircle className="w-5 h-5 text-[#FF7777] shrink-0 mt-0.5" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+                  return (
+                    <button
+                      key={opt.id}
+                      onClick={() => handleSelectOption(opt.id)}
+                      disabled={showExplanation}
+                      className={`w-full flex items-start gap-4 p-4 rounded-xl border text-left cc-interactive cursor-pointer ${cardStyle}`}
+                    >
+                      <span className="w-7 h-7 rounded-lg bg-[#080D1B] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 border border-[#1E2C4A]">
+                        {opt.id.slice(-1).toUpperCase()}
+                      </span>
+                      <span className="text-sm sm:text-base leading-relaxed flex-1">
+                        {opt.text}
+                      </span>
+                      {showExplanation && isCorrect && (
+                        <CheckCircle2 className="w-5 h-5 text-[#69E6B1] shrink-0 mt-0.5" />
+                      )}
+                      {showExplanation && isSelected && !isCorrect && (
+                        <XCircle className="w-5 h-5 text-[#FF7777] shrink-0 mt-0.5" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
 
-            {/* Explanation Box */}
-            {showExplanation && (
-              <div className="p-5 rounded-xl bg-[#0C1427] border border-[#1E2C4A] space-y-2 animate-in fade-in-50 mb-8">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#53D8FF] uppercase tracking-wider">
-                  <Lightbulb className="w-4 h-4 text-[#53D8FF]" />
-                  <span>Educational Context</span>
+              {/* Smooth Explanation & Next CTA */}
+              <SmoothCollapse isOpen={showExplanation}>
+                <div className="space-y-6">
+                  <div className="p-5 rounded-xl bg-[#0C1427] border border-[#1E2C4A] space-y-2">
+                    <div className="flex items-center gap-2 text-xs font-bold text-[#53D8FF] uppercase tracking-wider">
+                      <Lightbulb className="w-4 h-4 text-[#53D8FF]" />
+                      <span>Educational Context</span>
+                    </div>
+                    <p className="text-sm text-[#F4F7FF] leading-relaxed">
+                      {question.explanation}
+                    </p>
+                  </div>
+
+                  <div className="flex justify-end">
+                    <button
+                      onClick={handleNext}
+                      className="flex items-center gap-2 px-6 py-3 bg-[#53D8FF] hover:bg-[#6be0ff] text-[#080D1B] font-bold text-sm rounded-xl cc-interactive shadow-lg shadow-[#53D8FF]/20 cursor-pointer"
+                    >
+                      <span>{currentQuestionIndex < totalQuestions - 1 ? 'Next Question' : 'See Final Evaluation'}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
-                <p className="text-sm text-[#F4F7FF] leading-relaxed">
-                  {question.explanation}
-                </p>
-              </div>
-            )}
-
-            {/* Next Question CTA */}
-            {showExplanation && (
-              <div className="flex justify-end">
-                <button
-                  onClick={handleNext}
-                  className="flex items-center gap-2 px-6 py-3 bg-[#53D8FF] hover:bg-[#6be0ff] text-[#080D1B] font-bold text-sm rounded-xl transition-all shadow-lg shadow-[#53D8FF]/20 cursor-pointer"
-                >
-                  <span>{currentQuestionIndex < totalQuestions - 1 ? 'Next Question' : 'See Final Evaluation'}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
-            )}
+              </SmoothCollapse>
+            </div>
 
           </div>
         ) : (

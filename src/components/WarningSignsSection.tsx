@@ -14,6 +14,7 @@ import {
   WARNING_SIGNS_PARTICIPATING
 } from '../data/contentData';
 import { playSound } from '../utils/audio';
+import { SmoothCollapse } from './SmoothCollapse';
 
 export const WarningSignsSection: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'experiencing' | 'participating'>('experiencing');
@@ -93,7 +94,7 @@ export const WarningSignsSection: React.FC = () => {
 
         {/* Active Panel Content */}
         {activeTab === 'experiencing' ? (
-          <div className="space-y-4">
+          <div key="panel-experiencing" className="space-y-4 cc-panel-swap">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold text-[#53D8FF] uppercase tracking-wider font-mono">
                 Observational Indicators for Friends, Parents &amp; Teachers (6 Key Signals)
@@ -101,7 +102,7 @@ export const WarningSignsSection: React.FC = () => {
               <span className="text-xs text-[#A7B3C9] hidden sm:block">Click any row to reveal nuanced context</span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
               {WARNING_SIGNS_EXPERIENCING.map((item, idx) => {
                 const isExpanded = expandedId === item.id;
                 return (
@@ -110,10 +111,10 @@ export const WarningSignsSection: React.FC = () => {
                     type="button"
                     aria-expanded={isExpanded}
                     onClick={() => handleExpand(item.id)}
-                    className={`w-full text-left p-5 rounded-2xl border transition-all duration-200 cursor-pointer ${
+                    className={`w-full text-left p-5 rounded-2xl border cc-interactive cursor-pointer ${
                       isExpanded
                         ? 'bg-[#141F35] border-[#53D8FF] shadow-lg shadow-[#53D8FF]/10'
-                        : 'bg-[#10182A] border-[#1E2C4A] hover:bg-[#121B30]'
+                        : 'bg-[#10182A] border-[#1E2C4A] hover:bg-[#121B30] hover:border-[#53D8FF]/40'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3 mb-2">
@@ -130,12 +131,12 @@ export const WarningSignsSection: React.FC = () => {
                       </span>
                     </div>
 
-                    <p className="text-xs text-[#A7B3C9] leading-relaxed mb-3">
+                    <p className="text-xs text-[#A7B3C9] leading-relaxed mb-1">
                       {item.detail}
                     </p>
 
-                    {isExpanded && (
-                      <div className="pt-3 border-t border-[#1E2C4A] animate-in fade-in-50">
+                    <SmoothCollapse isOpen={isExpanded}>
+                      <div className="pt-3 mt-2 border-t border-[#1E2C4A]">
                         <p className="text-[11px] font-semibold text-[#69E6B1] uppercase tracking-wider mb-1">
                           Empathetic Context
                         </p>
@@ -143,14 +144,14 @@ export const WarningSignsSection: React.FC = () => {
                           {item.context}
                         </p>
                       </div>
-                    )}
+                    </SmoothCollapse>
                   </button>
                 );
               })}
             </div>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div key="panel-participating" className="space-y-4 cc-panel-swap">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold text-[#FF7777] uppercase tracking-wider font-mono">
                 Behavioral Clues of Online Aggression or Mobbing (5 Key Signals)
@@ -158,7 +159,7 @@ export const WarningSignsSection: React.FC = () => {
               <span className="text-xs text-[#A7B3C9] hidden sm:block">Click any row to reveal corrective guidance</span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
               {WARNING_SIGNS_PARTICIPATING.map((item, idx) => {
                 const isExpanded = expandedId === item.id;
                 return (
@@ -167,10 +168,10 @@ export const WarningSignsSection: React.FC = () => {
                     type="button"
                     aria-expanded={isExpanded}
                     onClick={() => handleExpand(item.id)}
-                    className={`w-full text-left p-5 rounded-2xl border transition-all duration-200 cursor-pointer ${
+                    className={`w-full text-left p-5 rounded-2xl border cc-interactive cursor-pointer ${
                       isExpanded
                         ? 'bg-[#141F35] border-[#FF7777] shadow-lg shadow-[#FF7777]/10'
-                        : 'bg-[#10182A] border-[#1E2C4A] hover:bg-[#121B30]'
+                        : 'bg-[#10182A] border-[#1E2C4A] hover:bg-[#121B30] hover:border-[#FF7777]/40'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3 mb-2">
@@ -187,12 +188,12 @@ export const WarningSignsSection: React.FC = () => {
                       </span>
                     </div>
 
-                    <p className="text-xs text-[#A7B3C9] leading-relaxed mb-3">
+                    <p className="text-xs text-[#A7B3C9] leading-relaxed mb-1">
                       {item.detail}
                     </p>
 
-                    {isExpanded && (
-                      <div className="pt-3 border-t border-[#1E2C4A] animate-in fade-in-50">
+                    <SmoothCollapse isOpen={isExpanded}>
+                      <div className="pt-3 mt-2 border-t border-[#1E2C4A]">
                         <p className="text-[11px] font-semibold text-[#FF7777] uppercase tracking-wider mb-1">
                           Underlying Dynamic
                         </p>
@@ -200,7 +201,7 @@ export const WarningSignsSection: React.FC = () => {
                           {item.context}
                         </p>
                       </div>
-                    )}
+                    </SmoothCollapse>
                   </button>
                 );
               })}

@@ -65,7 +65,7 @@ export const ResourcesSection: React.FC = () => {
               <button
                 key={tab.id}
                 onClick={() => handleAudienceChange(tab.id as 'students' | 'parents' | 'teachers')}
-                className={`flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                className={`flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold cc-interactive cursor-pointer ${
                   activeAudience === tab.id
                     ? 'bg-[#53D8FF] text-[#080D1B] shadow-md'
                     : 'text-[#A7B3C9] hover:text-white'
@@ -81,7 +81,7 @@ export const ResourcesSection: React.FC = () => {
         {/* Audience Detailed Cards */}
         <div className="mb-16">
           {activeAudience === 'students' && (
-            <div className="bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-10 shadow-xl animate-in fade-in-50">
+            <div key="aud-students" className="bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-10 shadow-xl cc-panel-swap">
               <h3 className="text-2xl font-bold text-white font-display mb-4">
                 Practical Steps for Students Experiencing Cyberbullying
               </h3>
@@ -120,7 +120,7 @@ export const ResourcesSection: React.FC = () => {
           )}
 
           {activeAudience === 'parents' && (
-            <div className="bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-10 shadow-xl animate-in fade-in-50">
+            <div key="aud-parents" className="bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-10 shadow-xl cc-panel-swap">
               <h3 className="text-2xl font-bold text-white font-display mb-4">
                 Parental Guidance: Listening Without Judgment or Device Penalties
               </h3>
@@ -159,7 +159,7 @@ export const ResourcesSection: React.FC = () => {
           )}
 
           {activeAudience === 'teachers' && (
-            <div className="bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-10 shadow-xl animate-in fade-in-50">
+            <div key="aud-teachers" className="bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-10 shadow-xl cc-panel-swap">
               <h3 className="text-2xl font-bold text-white font-display mb-4">
                 Educator Protocol: Fostering Safe Digital Classrooms
               </h3>
@@ -209,7 +209,7 @@ export const ResourcesSection: React.FC = () => {
             {HELPLINE_RESOURCES.map((hl, idx) => (
               <div
                 key={idx}
-                className="bg-[#10182A] border border-[#1E2C4A] rounded-xl p-5 flex flex-col justify-between hover:border-[#53D8FF]/40 transition-colors"
+                className="bg-[#10182A] border border-[#1E2C4A] rounded-xl p-5 flex flex-col justify-between glow-card"
               >
                 <div>
                   <span className="text-[10px] font-mono uppercase font-bold text-[#53D8FF] tracking-wider mb-1 block">

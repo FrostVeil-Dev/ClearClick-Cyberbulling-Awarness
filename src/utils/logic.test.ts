@@ -5,7 +5,8 @@ import {
   calculateQuizScore,
   calculateProgress,
   isPledgeValid,
-  formatPledgeDate
+  formatPledgeDate,
+  toggleExpandedCardIds
 } from './logic';
 import { SIMULATOR_SCENARIOS, QUIZ_QUESTIONS } from '../data/contentData';
 
@@ -91,4 +92,18 @@ test('formatPledgeDate returns formatted date string without crashing', () => {
   const str = formatPledgeDate(d);
   assert.ok(str.includes('2026'));
   assert.ok(str.includes('November'));
+});
+
+test('toggleExpandedCardIds expands only clicked card and keeps cards open until explicitly closed', () => {
+  const step1 = toggleExpandedCardIds([], 'hurtful-messages');
+  assert.deepEqual(step1, ['hurtful-messages']);
+
+  const step2 = toggleExpandedCardIds(step1, 'online-exclusion');
+  assert.deepEqual(step2, ['hurtful-messages', 'online-exclusion']);
+
+  const step3 = toggleExpandedCardIds(step2, 'hurtful-messages');
+  assert.deepEqual(step3, ['online-exclusion']);
+
+  const step4 = toggleExpandedCardIds(step3, 'online-exclusion');
+  assert.deepEqual(step4, []);
 });

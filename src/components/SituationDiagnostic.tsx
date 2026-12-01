@@ -211,13 +211,13 @@ export const SituationDiagnostic: React.FC = () => {
       </div>
 
       {!isComplete ? (
-        <div>
+        <div key={currentStep} className="cc-panel-swap">
           {/* Question Stepper Indicator */}
           <div className="flex items-center gap-2 mb-6">
             {QUESTIONS.map((q, idx) => (
               <div
                 key={q.id}
-                className={`h-1.5 flex-1 rounded-full transition-all ${
+                className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${
                   idx < currentStep
                     ? 'bg-[#53D8FF]'
                     : idx === currentStep
@@ -246,7 +246,7 @@ export const SituationDiagnostic: React.FC = () => {
               <button
                 key={i}
                 onClick={() => handleSelect(currentQ.id, opt.value)}
-                className="w-full text-left p-4 rounded-xl bg-[#141F35] border border-[#1E2C4A] hover:border-[#53D8FF]/50 hover:bg-[#18253F] transition-all cursor-pointer group"
+                className="w-full text-left p-4 rounded-xl bg-[#141F35] border border-[#1E2C4A] hover:border-[#53D8FF]/50 hover:bg-[#18253F] cc-interactive cursor-pointer group"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -257,7 +257,7 @@ export const SituationDiagnostic: React.FC = () => {
                       {opt.description}
                     </p>
                   </div>
-                  <span className="w-5 h-5 rounded-full border border-[#1E2C4A] flex items-center justify-center text-xs text-[#A7B3C9] group-hover:border-[#53D8FF] group-hover:text-[#53D8FF] shrink-0 mt-0.5">
+                  <span className="w-5 h-5 rounded-full border border-[#1E2C4A] flex items-center justify-center text-xs text-[#A7B3C9] group-hover:border-[#53D8FF] group-hover:text-[#53D8FF] group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5">
                     →
                   </span>
                 </div>

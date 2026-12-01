@@ -178,7 +178,7 @@ export default function App() {
         const nextY = Math.round(startY + (liveTargetY - startY) * eased);
         window.scrollTo({ top: nextY, behavior: 'instant' as ScrollBehavior });
 
-        if (!targetRevealed && progress >= 0.35) {
+        if (!targetRevealed && progress >= 0.28) {
           targetRevealed = true;
           revealTargetRef.current?.(sectionId);
         }

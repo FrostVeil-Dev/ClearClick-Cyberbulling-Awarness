@@ -13,6 +13,7 @@ import {
 import { CITIZEN_PRINCIPLES } from '../data/contentData';
 import { calculateProgress } from '../utils/logic';
 import { playSound } from '../utils/audio';
+import { SmoothCollapse } from './SmoothCollapse';
 
 const iconMap: Record<string, React.ReactNode> = {
   HeartHandshake: <HeartHandshake className="w-5 h-5 text-[#FF7777]" />,
@@ -91,10 +92,10 @@ export const DigitalCitizenSection: React.FC = () => {
                     playSound('click');
                     setSelectedPrincipleId(principle.id);
                   }}
-                  className={`w-full flex items-center justify-between p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                  className={`w-full flex items-center justify-between p-3.5 rounded-xl border text-left cc-interactive cursor-pointer ${
                     isSelected
                       ? 'bg-[#141F35] border-[#53D8FF] shadow-lg shadow-[#53D8FF]/10 text-white'
-                      : 'bg-[#10182A] border-[#1E2C4A] text-[#A7B3C9] hover:bg-[#121B30] hover:text-white'
+                      : 'bg-[#10182A] border-[#1E2C4A] text-[#A7B3C9] hover:bg-[#121B30] hover:text-white hover:border-[#53D8FF]/40'
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -111,7 +112,7 @@ export const DigitalCitizenSection: React.FC = () => {
                     </div>
                   </div>
 
-                  <ChevronRight className={`w-4 h-4 ${isSelected ? 'text-[#53D8FF]' : 'text-[#1E2C4A]'}`} />
+                  <ChevronRight className={`w-4 h-4 transition-transform duration-200 ${isSelected ? 'text-[#53D8FF] translate-x-1' : 'text-[#1E2C4A]'}`} />
                 </button>
               );
             })}
@@ -119,36 +120,38 @@ export const DigitalCitizenSection: React.FC = () => {
 
           {/* Right Column: In-Depth Principle Card */}
           <div className="lg:col-span-7 bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xl relative overflow-hidden">
-            <div className="flex items-center gap-2 mb-3 text-xs font-mono font-bold text-[#53D8FF] uppercase">
-              <span>Principle 0{activePrinciple.id} Breakdown</span>
-            </div>
+            <div key={activePrinciple.id} className="cc-panel-swap">
+              <div className="flex items-center gap-2 mb-3 text-xs font-mono font-bold text-[#53D8FF] uppercase">
+                <span>Principle 0{activePrinciple.id} Breakdown</span>
+              </div>
 
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-white mb-3 font-display">
-              {activePrinciple.title}
-            </h3>
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-white mb-3 font-display">
+                {activePrinciple.title}
+              </h3>
 
-            <p className="text-base text-[#F4F7FF] leading-relaxed mb-6">
-              {activePrinciple.summary}
-            </p>
+              <p className="text-base text-[#F4F7FF] leading-relaxed mb-6">
+                {activePrinciple.summary}
+              </p>
 
-            <div className="bg-[#141F35] p-5 rounded-xl border border-[#1E2C4A] mb-6">
-              <p className="text-xs font-bold text-[#69E6B1] uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#69E6B1]" />
-                <span>My Personal Commitment</span>
-              </p>
-              <p className="text-sm text-[#E6FFFA] leading-relaxed font-medium">
-                “{activePrinciple.actionableCommitment}”
-              </p>
-            </div>
+              <div className="bg-[#141F35] p-5 rounded-xl border border-[#1E2C4A] mb-6">
+                <p className="text-xs font-bold text-[#69E6B1] uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#69E6B1]" />
+                  <span>My Personal Commitment</span>
+                </p>
+                <p className="text-sm text-[#E6FFFA] leading-relaxed font-medium">
+                  “{activePrinciple.actionableCommitment}”
+                </p>
+              </div>
 
-            <div className="bg-[#0C1427] p-5 rounded-xl border border-[#1E2C4A]">
-              <p className="text-xs font-bold text-[#53D8FF] uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                <Brain className="w-4 h-4 text-[#53D8FF]" />
-                <span>Real-World Scenario Test</span>
-              </p>
-              <p className="text-xs sm:text-sm text-[#A7B3C9] leading-relaxed">
-                {activePrinciple.realWorldScenario}
-              </p>
+              <div className="bg-[#0C1427] p-5 rounded-xl border border-[#1E2C4A]">
+                <p className="text-xs font-bold text-[#53D8FF] uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                  <Brain className="w-4 h-4 text-[#53D8FF]" />
+                  <span>Real-World Scenario Test</span>
+                </p>
+                <p className="text-xs sm:text-sm text-[#A7B3C9] leading-relaxed">
+                  {activePrinciple.realWorldScenario}
+                </p>
+              </div>
             </div>
           </div>
 
@@ -180,11 +183,11 @@ export const DigitalCitizenSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Progress Bar */}
+          {/* Progress Bar (GPU scaleX) */}
           <div className="w-full bg-[#141F35] h-2 rounded-full mb-8 overflow-hidden">
             <div
-              className="bg-gradient-to-r from-[#53D8FF] to-[#69E6B1] h-full transition-all duration-300"
-              style={{ width: `${progressPercent}%` }}
+              className="w-full bg-gradient-to-r from-[#53D8FF] to-[#69E6B1] h-full origin-left transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{ transform: `scaleX(${progressPercent / 100})` }}
             />
           </div>
 
@@ -197,15 +200,15 @@ export const DigitalCitizenSection: React.FC = () => {
                 <button
                   key={idx}
                   onClick={() => handleToggleHabit(idx)}
-                  className={`flex items-start gap-3 p-4 rounded-xl border text-left transition-all cursor-pointer ${
+                  className={`flex items-start gap-3 p-4 rounded-xl border text-left cc-interactive cursor-pointer ${
                     isChecked
                       ? 'bg-[#0D242E] border-[#69E6B1]/60 text-white'
-                      : 'bg-[#141F35] border-[#1E2C4A] text-[#A7B3C9] hover:bg-[#18253F] hover:text-white'
+                      : 'bg-[#141F35] border-[#1E2C4A] text-[#A7B3C9] hover:bg-[#18253F] hover:text-white hover:border-[#53D8FF]/40'
                   }`}
                 >
-                  <div className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                  <div className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 mt-0.5 transition-all duration-200 ${
                     isChecked
-                      ? 'bg-[#69E6B1] border-[#69E6B1] text-[#080D1B]'
+                      ? 'bg-[#69E6B1] border-[#69E6B1] text-[#080D1B] scale-105'
                       : 'border-[#1E2C4A] bg-[#080D1B]'
                   }`}>
                     {isChecked && <CheckCircle2 className="w-4 h-4 fill-[#080D1B] text-[#69E6B1]" />}
@@ -218,14 +221,14 @@ export const DigitalCitizenSection: React.FC = () => {
             })}
           </div>
 
-          {progressPercent === 100 && (
-            <div className="p-4 rounded-xl bg-[#0D242E] border border-[#69E6B1]/60 text-center animate-in fade-in-50">
+          <SmoothCollapse isOpen={progressPercent === 100}>
+            <div className="p-4 rounded-xl bg-[#0D242E] border border-[#69E6B1]/60 text-center">
               <p className="text-sm font-bold text-[#69E6B1] flex items-center justify-center gap-2">
                 <Sparkles className="w-4 h-4" />
                 <span>All 7 digital responsibility habits confirmed! You are a true role model online.</span>
               </p>
             </div>
-          )}
+          </SmoothCollapse>
 
         </div>
 

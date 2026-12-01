@@ -138,3 +138,10 @@ export function formatPledgeDate(date: Date): string {
     day: 'numeric'
   });
 }
+
+export function toggleExpandedCardIds(expandedIds: string[], cardId: string): string[] {
+  if (expandedIds.includes(cardId)) {
+    return expandedIds.filter((id) => id !== cardId);
+  }
+  return [...expandedIds, cardId];
+}

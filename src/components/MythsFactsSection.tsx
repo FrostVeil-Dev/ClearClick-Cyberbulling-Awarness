@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import {
-  HelpCircle,
   CheckCircle2,
   XCircle,
-  Sparkles,
   ArrowRight,
-  BookOpen
+  ChevronDown
 } from 'lucide-react';
 import { MYTHS_AND_FACTS } from '../data/contentData';
 import { playSound } from '../utils/audio';
+import { SmoothCollapse } from './SmoothCollapse';
 
 export const MythsFactsSection: React.FC = () => {
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({
@@ -42,7 +41,7 @@ export const MythsFactsSection: React.FC = () => {
         </div>
 
         {/* Myths & Facts Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
           {MYTHS_AND_FACTS.map((item) => {
             const isRevealed = !!revealedIds[item.id];
 
@@ -52,10 +51,10 @@ export const MythsFactsSection: React.FC = () => {
                 type="button"
                 aria-expanded={isRevealed}
                 onClick={() => handleToggleReveal(item.id)}
-                className={`w-full text-left p-6 rounded-2xl border transition-all duration-300 cursor-pointer flex flex-col justify-between ${
+                className={`w-full text-left p-6 rounded-2xl border cc-interactive cursor-pointer flex flex-col justify-between ${
                   isRevealed
                     ? 'bg-[#141F35] border-[#53D8FF]/60 shadow-xl shadow-[#53D8FF]/5'
-                    : 'bg-[#10182A] border-[#1E2C4A] hover:border-[#FF7777]/50 hover:bg-[#121B30]'
+                    : 'bg-[#10182A] border-[#1E2C4A] hover:border-[#FF7777]/50 hover:bg-[#121B30] hover:-translate-y-0.5'
                 }`}
               >
                 <div className="w-full">
@@ -73,9 +72,9 @@ export const MythsFactsSection: React.FC = () => {
                     “{item.myth}”
                   </h3>
 
-                  {/* Fact Reveal */}
-                  {isRevealed ? (
-                    <div className="space-y-3 pt-3 border-t border-[#1E2C4A] animate-in fade-in-50">
+                  {/* Smooth Fact Reveal */}
+                  <SmoothCollapse isOpen={isRevealed}>
+                    <div className="space-y-3 pt-3 border-t border-[#1E2C4A]">
                       <div className="flex items-center gap-2">
                         <span className="w-5 h-5 rounded-full bg-[#69E6B1]/20 border border-[#69E6B1]/40 text-[#69E6B1] flex items-center justify-center shrink-0">
                           <CheckCircle2 className="w-3.5 h-3.5" />
@@ -97,19 +96,25 @@ export const MythsFactsSection: React.FC = () => {
                         Source: {item.source}
                       </p>
                     </div>
-                  ) : (
+                  </SmoothCollapse>
+
+                  <SmoothCollapse isOpen={!isRevealed}>
                     <div className="py-4 text-center border-t border-[#1E2C4A]/60">
                       <span className="text-xs text-[#53D8FF] font-semibold flex items-center justify-center gap-1">
                         <span>Click to reveal verified fact</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </span>
                     </div>
-                  )}
+                  </SmoothCollapse>
                 </div>
 
                 <div className="w-full mt-4 pt-2 text-[11px] text-[#A7B3C9] flex items-center justify-between">
                   <span>{isRevealed ? 'Tap to fold' : 'Evidence-backed analysis'}</span>
-                  <span className="font-mono text-xs">{isRevealed ? '▲' : '▼'}</span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-[#53D8FF] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isRevealed ? 'rotate-180' : 'rotate-0'
+                    }`}
+                  />
                 </div>
               </button>
             );

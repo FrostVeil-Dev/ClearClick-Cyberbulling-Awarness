@@ -65,14 +65,14 @@ export const ActionGuideSection: React.FC = () => {
                 <button
                   key={step.stepNumber}
                   onClick={() => handleStepClick(idx)}
-                  className={`w-full flex items-center justify-between p-4 rounded-xl border text-left transition-all cursor-pointer ${
+                  className={`w-full flex items-center justify-between p-4 rounded-xl border text-left cc-interactive cursor-pointer ${
                     isSelected
                       ? 'bg-[#141F35] border-[#53D8FF] shadow-lg shadow-[#53D8FF]/10 text-white'
-                      : 'bg-[#10182A] border-[#1E2C4A] text-[#A7B3C9] hover:bg-[#121B30] hover:text-white'
+                      : 'bg-[#10182A] border-[#1E2C4A] text-[#A7B3C9] hover:bg-[#121B30] hover:text-white hover:border-[#53D8FF]/40'
                   }`}
                 >
                   <div className="flex items-center gap-3.5">
-                    <div className={`p-2.5 rounded-lg ${isSelected ? 'bg-[#53D8FF]/20 text-[#53D8FF]' : 'bg-[#080D1B] text-[#A7B3C9]'}`}>
+                    <div className={`p-2.5 rounded-lg transition-colors duration-200 ${isSelected ? 'bg-[#53D8FF]/20 text-[#53D8FF]' : 'bg-[#080D1B] text-[#A7B3C9]'}`}>
                       {stepIcons[idx]}
                     </div>
                     <div>
@@ -88,7 +88,7 @@ export const ActionGuideSection: React.FC = () => {
                     </div>
                   </div>
 
-                  <ChevronRight className={`w-4 h-4 transition-transform ${isSelected ? 'text-[#53D8FF] translate-x-1' : 'text-[#1E2C4A]'}`} />
+                  <ChevronRight className={`w-4 h-4 transition-transform duration-200 ${isSelected ? 'text-[#53D8FF] translate-x-1' : 'text-[#1E2C4A]'}`} />
                 </button>
               );
             })}
@@ -98,19 +98,20 @@ export const ActionGuideSection: React.FC = () => {
           <div className="lg:col-span-7 bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xl relative overflow-hidden">
             <div className="absolute top-0 right-0 w-64 h-64 bg-[#53D8FF]/5 rounded-full blur-3xl pointer-events-none" />
 
-            <div className="flex items-center gap-2 mb-3 text-xs font-mono font-bold text-[#53D8FF] uppercase">
-              <span>Detailed Execution Protocol</span>
-              <span>·</span>
-              <span>Step {currentStep.stepNumber} of 05</span>
-            </div>
+            <div key={currentStep.stepNumber} className="cc-panel-swap">
+              <div className="flex items-center gap-2 mb-3 text-xs font-mono font-bold text-[#53D8FF] uppercase">
+                <span>Detailed Execution Protocol</span>
+                <span>·</span>
+                <span>Step {currentStep.stepNumber} of 05</span>
+              </div>
 
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-white mb-2 font-display">
-              {currentStep.title}
-            </h3>
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-white mb-2 font-display">
+                {currentStep.title}
+              </h3>
 
-            <p className="text-sm font-medium text-[#69E6B1] mb-6">
-              {currentStep.tagline}
-            </p>
+              <p className="text-sm font-medium text-[#69E6B1] mb-6">
+                {currentStep.tagline}
+              </p>
 
             <div className="mb-6">
               <p className="text-xs font-semibold text-[#A7B3C9] uppercase tracking-wider mb-2">
@@ -144,6 +145,7 @@ export const ActionGuideSection: React.FC = () => {
               <p className="text-xs text-[#A7B3C9] italic leading-relaxed">
                 “{currentStep.exampleAction}”
               </p>
+            </div>
             </div>
 
           </div>
@@ -202,7 +204,7 @@ export const ActionGuideSection: React.FC = () => {
                 icon: <Sparkles className="w-4 h-4 text-[#69E6B1]" />
               }
             ].map((item, i) => (
-              <div key={i} className="bg-[#080D1B]/60 p-4 rounded-xl border border-[#1E2C4A]/80 hover:border-[#53D8FF]/40 transition-colors">
+              <div key={i} className="bg-[#080D1B]/60 p-4 rounded-xl border border-[#1E2C4A]/80 glow-card">
                 <div className="flex items-center gap-2 mb-2">
                   <div className="p-1.5 rounded-lg bg-[#141F35]">
                     {item.icon}

@@ -56,8 +56,8 @@ export const CustomCursor: React.FC = () => {
         p.ringX = p.targetX;
         p.ringY = p.targetY;
       } else {
-        p.ringX = dampNumber(p.ringX, p.targetX, 18, dt);
-        p.ringY = dampNumber(p.ringY, p.targetY, 18, dt);
+        p.ringX = dampNumber(p.ringX, p.targetX, 16, dt);
+        p.ringY = dampNumber(p.ringY, p.targetY, 16, dt);
       }
 
       if (pointerRef.current) {
@@ -68,7 +68,7 @@ export const CustomCursor: React.FC = () => {
       }
 
       const settled =
-        Math.abs(p.targetX - p.ringX) < 0.2 && Math.abs(p.targetY - p.ringY) < 0.2;
+        Math.abs(p.targetX - p.ringX) < 0.15 && Math.abs(p.targetY - p.ringY) < 0.15;
 
       if (!settled && p.visible) {
         rafId = requestAnimationFrame(updateVisualTransforms);
@@ -216,10 +216,11 @@ export const CustomCursor: React.FC = () => {
           marginTop: '-22px',
           width: '44px',
           height: '44px',
+          willChange: 'transform',
         }}
       >
         <div
-          className="w-full h-full rounded-full flex items-center justify-center transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
+          className="w-full h-full rounded-full flex items-center justify-center transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
           style={{
             border: `1.5px solid ${ringColor}`,
             backgroundColor:
@@ -253,7 +254,7 @@ export const CustomCursor: React.FC = () => {
       <div
         ref={pointerRef}
         className="fixed top-0 left-0 pointer-events-none transition-opacity duration-100"
-        style={{ opacity: visible ? 1 : 0 }}
+        style={{ opacity: visible ? 1 : 0, willChange: 'transform' }}
       >
         {mode === 'text' ? (
           <div className="relative -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">

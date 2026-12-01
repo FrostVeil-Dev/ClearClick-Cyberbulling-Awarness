@@ -20,6 +20,8 @@
 
 :root {
   color-scheme: dark;
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html {
@@ -82,20 +84,34 @@ section[tabindex='-1']:focus-visible {
 
 .glow-card {
   transition:
-    border-color 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    border-color 0.22s var(--ease-smooth),
+    box-shadow 0.24s var(--ease-smooth),
+    transform 0.22s var(--ease-smooth);
 }
 
 .glow-card:hover {
-  border-color: rgba(83, 216, 255, 0.4);
-  box-shadow: 0 10px 30px -10px rgba(83, 216, 255, 0.15);
+  border-color: rgba(83, 216, 255, 0.42);
+  box-shadow: 0 12px 32px -12px rgba(83, 216, 255, 0.16);
   transform: translate3d(0, -2px, 0);
+}
+
+.cc-interactive {
+  transition:
+    transform 0.18s var(--ease-smooth),
+    border-color 0.2s var(--ease-smooth),
+    background-color 0.2s var(--ease-smooth),
+    box-shadow 0.22s var(--ease-smooth),
+    color 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.cc-interactive:active:not(:disabled) {
+  transform: scale(0.988);
 }
 
 button,
 a {
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-timing-function: var(--ease-smooth);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -122,13 +138,13 @@ a {
   border-width: 1.5px;
   border-style: solid;
   will-change: transform, opacity;
-  animation: clearclickRipple 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: clearclickRipple 0.52s var(--ease-snap) forwards;
 }
 
 @keyframes ccFadeSlideUp {
   0% {
     opacity: 0;
-    transform: translate3d(0, 8px, 0);
+    transform: translate3d(0, 7px, 0);
   }
   100% {
     opacity: 1;
@@ -136,10 +152,21 @@ a {
   }
 }
 
+@keyframes ccPanelSwap {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.996);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
 @keyframes ccZoomIn {
   0% {
     opacity: 0;
-    transform: translate3d(0, 6px, 0) scale(0.96);
+    transform: translate3d(0, 6px, 0) scale(0.97);
   }
   100% {
     opacity: 1;
@@ -159,50 +186,84 @@ a {
 }
 
 .animate-in.fade-in-50 {
-  animation: ccFadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: ccFadeSlideUp 0.26s var(--ease-smooth) both;
 }
 
 .animate-in.zoom-in-95 {
-  animation: ccZoomIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: ccZoomIn 0.3s var(--ease-smooth) both;
 }
 
 .animate-in.slide-in-from-top-2 {
-  animation: ccSlideDown 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: ccSlideDown 0.24s var(--ease-smooth) both;
+}
+
+.cc-panel-swap {
+  animation: ccPanelSwap 0.24s var(--ease-smooth) both;
+}
+
+.cc-hydrate-in {
+  animation: ccFadeSlideUp 0.3s var(--ease-smooth) both;
+}
+
+/* Smooth CSS Grid Accordion (both expand & collapse glide seamlessly) */
+.cc-smooth-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.32s var(--ease-smooth),
+    opacity 0.24s var(--ease-smooth);
+}
+
+.cc-smooth-collapse.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.cc-smooth-collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+  transform: translate3d(0, -4px, 0);
+  transition: transform 0.32s var(--ease-smooth);
+}
+
+.cc-smooth-collapse.is-open > .cc-smooth-collapse-inner {
+  transform: translate3d(0, 0, 0);
 }
 
 /* Choreographed section fade-in-up transition driven by IntersectionObserver.
    Keep outer <section> backgrounds solid and avoid multiplicative opacity on .mx-auto. */
 .reveal-section:not(.is-revealed) > .mx-auto > * {
   opacity: 0;
-  transform: translate3d(0, 20px, 0) scale(0.994);
+  transform: translate3d(0, 18px, 0) scale(0.995);
 }
 
 html.is-nav-gliding .reveal-section:not(.is-revealed) > .mx-auto > * {
-  opacity: 0.42;
+  opacity: 0.56;
   transform: translate3d(0, 8px, 0) scale(1);
   transition:
-    opacity 0.16s ease-out,
-    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 0.24s var(--ease-smooth),
+    transform 0.32s var(--ease-smooth);
 }
 
 .reveal-section.is-revealed > .mx-auto > * {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
   transition:
-    opacity 0.48s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.54s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 0.46s var(--ease-smooth),
+    transform 0.52s var(--ease-smooth);
 }
 
 .reveal-section.is-revealed > .mx-auto > *:nth-child(2) {
-  transition-delay: 50ms;
+  transition-delay: 45ms;
 }
 
 .reveal-section.is-revealed > .mx-auto > *:nth-child(3) {
-  transition-delay: 95ms;
+  transition-delay: 90ms;
 }
 
 .reveal-section.is-revealed > .mx-auto > *:nth-child(n + 4) {
-  transition-delay: 135ms;
+  transition-delay: 130ms;
 }
 
 @keyframes clearclickSkeletonShimmer {
@@ -222,16 +283,27 @@ html.is-nav-gliding .reveal-section:not(.is-revealed) > .mx-auto > * {
     transparent 100%
   );
   will-change: transform;
-  animation: clearclickSkeletonShimmer 1.45s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: clearclickSkeletonShimmer 1.45s var(--ease-smooth) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-in.fade-in-50,
   .animate-in.zoom-in-95,
   .animate-in.slide-in-from-top-2,
+  .cc-panel-swap,
+  .cc-hydrate-in,
   .clearclick-ripple,
   .clearclick-skeleton-shimmer {
     animation: none !important;
+  }
+  .cc-smooth-collapse,
+  .cc-smooth-collapse-inner,
+  .cc-interactive,
+  .glow-card {
+    transition: none !important;
+  }
+  .cc-smooth-collapse:not(.is-open) {
+    display: none;
   }
   .reveal-section:not(.is-revealed) > .mx-auto > *,
   html.is-nav-gliding .reveal-section:not(.is-revealed) > .mx-auto > *,

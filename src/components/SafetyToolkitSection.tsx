@@ -152,10 +152,10 @@ export const SafetyToolkitSection: React.FC = () => {
                     playSound('click');
                     setActiveToolkitTab(item.id);
                   }}
-                  className={`px-3 py-2 text-xs font-semibold rounded-lg text-left truncate transition-colors cursor-pointer ${
+                  className={`px-3 py-2 text-xs font-semibold rounded-lg text-left truncate cc-interactive cursor-pointer ${
                     activeToolkitTab === item.id
-                      ? 'bg-[#53D8FF] text-[#080D1B]'
-                      : 'bg-[#141F35] text-[#A7B3C9] hover:text-white'
+                      ? 'bg-[#53D8FF] text-[#080D1B] shadow-md shadow-[#53D8FF]/15'
+                      : 'bg-[#141F35] text-[#A7B3C9] hover:text-white hover:bg-[#192642]'
                   }`}
                 >
                   {item.title}
@@ -164,7 +164,7 @@ export const SafetyToolkitSection: React.FC = () => {
             </div>
 
             {/* Active Area Details */}
-            <div className="space-y-4">
+            <div key={activeToolkit.id} className="space-y-4 cc-panel-swap">
               <div>
                 <h4 className="text-xl font-bold text-white font-display mb-1.5">
                   {activeToolkit.title}
@@ -254,16 +254,16 @@ export const SafetyToolkitSection: React.FC = () => {
                   <button
                     key={item.id}
                     onClick={() => handleToggleAudit(item.id)}
-                    className={`w-full flex items-start gap-3 p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                    className={`w-full flex items-start gap-3 p-3 rounded-xl border text-left cc-interactive cursor-pointer ${
                       isChecked
                         ? 'bg-[#0D242E] border-[#69E6B1]/50 text-white'
                         : 'bg-[#141F35] border-[#1E2C4A] text-[#A7B3C9] hover:text-white hover:border-[#53D8FF]/30'
                     }`}
                   >
                     <div
-                      className={`w-5 h-5 rounded flex items-center justify-center shrink-0 mt-0.5 border ${
+                      className={`w-5 h-5 rounded flex items-center justify-center shrink-0 mt-0.5 border transition-all duration-200 ${
                         isChecked
-                          ? 'bg-[#69E6B1] border-[#69E6B1] text-[#080D1B]'
+                          ? 'bg-[#69E6B1] border-[#69E6B1] text-[#080D1B] scale-105'
                           : 'border-[#1E2C4A] bg-[#080D1B]'
                       }`}
                     >

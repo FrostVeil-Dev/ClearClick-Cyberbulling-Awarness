@@ -144,9 +144,16 @@ export const Navbar: React.FC<NavbarProps> = ({
   const ringRadius = 6.5;
   const ringCircumference = 2 * Math.PI * ringRadius;
   const ringOffset = ringCircumference * (1 - journey.ratio);
+  const isScrolled = scrollMetrics.scrollTop > 16;
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 bg-[#080D1B]/88 backdrop-blur-md border-b border-[#1E2C4A]/80 transition-colors no-print">
+    <header
+      className={`fixed top-0 left-0 right-0 z-40 backdrop-blur-md border-b transition-[background-color,border-color,box-shadow] duration-300 no-print ${
+        isScrolled
+          ? 'bg-[#080D1B]/94 border-[#1E2C4A] shadow-xl shadow-black/35'
+          : 'bg-[#080D1B]/78 border-[#1E2C4A]/55'
+      }`}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 xl:gap-8">
         {/* Zone 1: Brand Wordmark with Shield Emblem */}
         <button
@@ -265,7 +272,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               playSound('click');
               onOpenShortcuts();
             }}
-            className="p-2 rounded-lg bg-[#141F35] border border-[#1E2C4A] text-[#A7B3C9] hover:text-[#53D8FF] hover:border-[#53D8FF]/40 transition-colors cursor-pointer shrink-0"
+            className="p-2 rounded-lg bg-[#141F35] border border-[#1E2C4A] text-[#A7B3C9] hover:text-[#53D8FF] hover:border-[#53D8FF]/40 cc-interactive cursor-pointer shrink-0"
             aria-label="Open keyboard shortcuts and section navigator"
             title="Keyboard shortcuts (?)"
           >
@@ -276,7 +283,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={handleAudioToggle}
-            className="p-2 rounded-lg bg-[#141F35] border border-[#1E2C4A] text-[#A7B3C9] hover:text-[#53D8FF] transition-colors cursor-pointer shrink-0"
+            className="p-2 rounded-lg bg-[#141F35] border border-[#1E2C4A] text-[#A7B3C9] hover:text-[#53D8FF] hover:border-[#53D8FF]/40 cc-interactive cursor-pointer shrink-0"
             aria-label={isMuted ? 'Unmute procedural sounds' : 'Mute procedural sounds'}
             title={isMuted ? 'Unmute audio effects' : 'Mute audio effects'}
           >
@@ -291,7 +298,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={() => handleNavClick('quiz')}
-            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-gradient-to-r from-[#53D8FF] to-[#8B7CFF] text-[#080D1B] hover:opacity-90 transition-opacity shadow-md cursor-pointer whitespace-nowrap shrink-0"
+            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-gradient-to-r from-[#53D8FF] to-[#8B7CFF] text-[#080D1B] hover:opacity-92 hover:-translate-y-px cc-interactive shadow-md cursor-pointer whitespace-nowrap shrink-0"
           >
             <CheckSquare className="w-3.5 h-3.5" />
             <span>Take the Quiz</span>
@@ -302,7 +309,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             ref={mobileMenuButtonRef}
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 rounded-lg bg-[#141F35] border border-[#1E2C4A] text-[#F4F7FF] hover:text-[#53D8FF] transition-colors cursor-pointer shrink-0"
+            className="lg:hidden p-2 rounded-lg bg-[#141F35] border border-[#1E2C4A] text-[#F4F7FF] hover:text-[#53D8FF] cc-interactive cursor-pointer shrink-0"
             aria-label="Toggle mobile menu"
             aria-expanded={mobileMenuOpen}
           >

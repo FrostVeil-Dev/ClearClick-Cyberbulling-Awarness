@@ -7,7 +7,6 @@ import {
   Megaphone,
   Users,
   ChevronDown,
-  ChevronUp,
   AlertCircle,
   HelpCircle,
   ShieldAlert,
@@ -16,7 +15,9 @@ import {
 } from 'lucide-react';
 import { CYBER_TYPES } from '../data/contentData';
 import { playSound } from '../utils/audio';
+import { toggleExpandedCardIds } from '../utils/logic';
 import { SituationDiagnostic } from './SituationDiagnostic';
+import { SmoothCollapse } from './SmoothCollapse';
 
 const iconMap: Record<string, React.ReactNode> = {
   MessageSquareWarning: <MessageSquareWarning className="w-5 h-5 text-[#FF7777]" />,
@@ -28,11 +29,11 @@ const iconMap: Record<string, React.ReactNode> = {
 };
 
 export const UnderstandSection: React.FC = () => {
-  const [expandedCardId, setExpandedCardId] = useState<string | null>('hurtful-messages');
+  const [expandedCardIds, setExpandedCardIds] = useState<string[]>([]);
 
   const handleCardToggle = (id: string) => {
     playSound('flip');
-    setExpandedCardId(expandedCardId === id ? null : id);
+    setExpandedCardIds((prev) => toggleExpandedCardIds(prev, id));
   };
 
   return (
@@ -116,25 +117,26 @@ export const UnderstandSection: React.FC = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
           {CYBER_TYPES.map((card) => {
-            const isExpanded = expandedCardId === card.id;
+            const isExpanded = expandedCardIds.includes(card.id);
 
             return (
               <button
                 key={card.id}
                 type="button"
+                data-card-id={card.id}
                 aria-expanded={isExpanded}
                 onClick={() => handleCardToggle(card.id)}
-                className={`group text-left w-full cursor-pointer rounded-2xl border transition-all duration-300 p-6 flex flex-col justify-between ${
+                className={`group text-left w-full cursor-pointer rounded-2xl border cc-interactive p-6 min-h-[248px] flex flex-col justify-between ${
                   isExpanded
                     ? 'bg-[#141F35] border-[#53D8FF] shadow-xl shadow-[#53D8FF]/10'
-                    : 'bg-[#10182A] border-[#1E2C4A] hover:border-[#53D8FF]/40 hover:bg-[#121B30]'
+                    : 'bg-[#10182A] border-[#1E2C4A] hover:border-[#53D8FF]/45 hover:bg-[#121B30] hover:-translate-y-0.5'
                 }`}
               >
                 <div className="w-full">
                   <div className="flex items-center justify-between mb-4">
-                    <div className="w-10 h-10 rounded-xl bg-[#18243C] border border-[#1E2C4A] flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-xl bg-[#18243C] border border-[#1E2C4A] flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
                       {iconMap[card.iconName] || <ShieldAlert className="w-5 h-5 text-[#53D8FF]" />}
                     </div>
                     <span className="text-[11px] font-mono text-[#A7B3C9] uppercase">
@@ -146,13 +148,13 @@ export const UnderstandSection: React.FC = () => {
                     {card.title}
                   </h4>
 
-                  <p className="text-xs sm:text-sm text-[#A7B3C9] leading-relaxed mb-4">
+                  <p className="text-xs sm:text-sm text-[#A7B3C9] leading-relaxed mb-2">
                     {card.shortDesc}
                   </p>
 
-                  {/* Expandable Section */}
-                  {isExpanded && (
-                    <div className="pt-4 border-t border-[#1E2C4A] space-y-3.5 animate-in fade-in-50 duration-200">
+                  {/* Smoothly Collapsible Analysis Section */}
+                  <SmoothCollapse isOpen={isExpanded}>
+                    <div className="pt-4 mt-2 border-t border-[#1E2C4A] space-y-3.5">
                       <div>
                         <p className="text-[11px] font-semibold text-[#53D8FF] uppercase tracking-wider mb-1">
                           Full Breakdown
@@ -181,12 +183,16 @@ export const UnderstandSection: React.FC = () => {
                         </p>
                       </div>
                     </div>
-                  )}
+                  </SmoothCollapse>
                 </div>
 
                 <div className="w-full mt-4 pt-3 flex items-center justify-between text-xs font-semibold text-[#53D8FF]">
                   <span>{isExpanded ? 'Collapse analysis' : 'Explore scenario & action'}</span>
-                  {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isExpanded ? 'rotate-180' : 'rotate-0'
+                    }`}
+                  />
                 </div>
               </button>
             );

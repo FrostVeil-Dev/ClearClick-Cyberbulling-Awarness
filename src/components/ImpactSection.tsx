@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { IMPACT_CATEGORIES, IMPACT_SCENARIOS } from '../data/contentData';
 import { playSound } from '../utils/audio';
+import { SmoothCollapse } from './SmoothCollapse';
 
 export const ImpactSection: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<'emotional' | 'social' | 'academic' | 'digital'>('emotional');
@@ -73,10 +74,10 @@ export const ImpactSection: React.FC = () => {
                     playSound('click');
                     setActiveCategory(cat.id);
                   }}
-                  className={`flex items-center gap-3 p-4 rounded-xl border text-left transition-all cursor-pointer ${
+                  className={`flex items-center gap-3 p-4 rounded-xl border text-left cc-interactive cursor-pointer ${
                     isActive
                       ? 'bg-[#141F35] border-[#53D8FF] shadow-lg shadow-[#53D8FF]/10 text-white'
-                      : 'bg-[#10182A] border-[#1E2C4A] text-[#A7B3C9] hover:bg-[#121B30] hover:text-white'
+                      : 'bg-[#10182A] border-[#1E2C4A] text-[#A7B3C9] hover:bg-[#121B30] hover:text-white hover:border-[#53D8FF]/40'
                   }`}
                 >
                   <div className="p-2 rounded-lg bg-[#080D1B]">
@@ -99,7 +100,7 @@ export const ImpactSection: React.FC = () => {
           {(() => {
             const currentCat = IMPACT_CATEGORIES.find((c) => c.id === activeCategory)!;
             return (
-              <div className="bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xl transition-all">
+              <div key={currentCat.id} className="bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xl cc-panel-swap">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                   <div className="lg:col-span-7">
                     <div className="flex items-center gap-2 mb-2 text-xs font-semibold text-[#53D8FF] uppercase">
@@ -176,7 +177,7 @@ export const ImpactSection: React.FC = () => {
           </div>
 
           {/* Trigger Message Card */}
-          <div className="bg-[#141F35] border border-[#FF7777]/30 rounded-xl p-5 mb-8">
+          <div key={currentScenario.id} className="bg-[#141F35] border border-[#FF7777]/30 rounded-xl p-5 mb-8 cc-panel-swap">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold text-[#FF7777] uppercase tracking-wider flex items-center gap-1.5">
                 <MessageCircle className="w-3.5 h-3.5" />
@@ -201,10 +202,10 @@ export const ImpactSection: React.FC = () => {
                 <button
                   key={time.id}
                   onClick={() => handleTimelineChange(time.id as 'immediate' | 'oneWeek' | 'oneMonth')}
-                  className={`py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all text-center cursor-pointer ${
+                  className={`py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold cc-interactive text-center cursor-pointer ${
                     isSelected
                       ? 'bg-[#1E2C4A] border-2 border-[#53D8FF] text-white shadow-md'
-                      : 'bg-[#10182A] border border-[#1E2C4A] text-[#A7B3C9] hover:bg-[#141F35]'
+                      : 'bg-[#10182A] border border-[#1E2C4A] text-[#A7B3C9] hover:bg-[#141F35] hover:border-[#53D8FF]/40'
                   }`}
                 >
                   {time.label}
@@ -215,7 +216,7 @@ export const ImpactSection: React.FC = () => {
 
           {/* Trajectory Display */}
           <div className="bg-[#10182A] border border-[#1E2C4A] rounded-xl p-6 mb-6 min-h-[120px] flex items-center">
-            <div className="w-full">
+            <div key={`${currentScenario.id}-${activeTimeline}`} className="w-full cc-panel-swap">
               <p className="text-xs uppercase tracking-wider font-semibold text-[#FF7777] mb-1">
                 Without Peer Support (Trajectory)
               </p>
@@ -239,9 +240,9 @@ export const ImpactSection: React.FC = () => {
 
             <button
               onClick={handleToggleIntervention}
-              className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`px-5 py-2.5 rounded-xl text-xs font-bold cc-interactive cursor-pointer whitespace-nowrap ${
                 showIntervention
-                  ? 'bg-[#69E6B1] text-[#080D1B]'
+                  ? 'bg-[#69E6B1] text-[#080D1B] shadow-md shadow-[#69E6B1]/20'
                   : 'bg-[#69E6B1]/20 text-[#69E6B1] hover:bg-[#69E6B1]/30 border border-[#69E6B1]/40'
               }`}
             >
@@ -249,8 +250,8 @@ export const ImpactSection: React.FC = () => {
             </button>
           </div>
 
-          {showIntervention && (
-            <div className="mt-4 p-5 rounded-xl bg-[#0D242E] border border-[#69E6B1]/40 animate-in fade-in-50 duration-300">
+          <SmoothCollapse isOpen={showIntervention}>
+            <div className="mt-4 p-5 rounded-xl bg-[#0D242E] border border-[#69E6B1]/40">
               <p className="text-xs uppercase tracking-wider font-bold text-[#69E6B1] mb-1 flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-[#69E6B1]" />
                 <span>The Upstander Difference</span>
@@ -259,7 +260,7 @@ export const ImpactSection: React.FC = () => {
                 {currentScenario.interventionOutcome}
               </p>
             </div>
-          )}
+          </SmoothCollapse>
 
         </div>
 
