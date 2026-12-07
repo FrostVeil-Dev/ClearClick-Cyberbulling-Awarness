@@ -15,28 +15,29 @@ import {
 } from '../data/contentData';
 import { playSound } from '../utils/audio';
 import { SmoothCollapse } from './SmoothCollapse';
+import { SpotlightButton } from './InteractiveSurface';
 
 export const WarningSignsSection: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'experiencing' | 'participating'>('experiencing');
   const [expandedId, setExpandedId] = useState<string | null>('exp-1');
 
   const handleTabChange = (tab: 'experiencing' | 'participating') => {
-    playSound('click');
+    playSound('actionSelect');
     setActiveTab(tab);
     setExpandedId(tab === 'experiencing' ? 'exp-1' : 'part-1');
   };
 
   const handleExpand = (id: string) => {
-    playSound('flip');
+    playSound(expandedId === id ? 'understandCollapse' : 'understandExpand');
     setExpandedId(expandedId === id ? null : id);
   };
 
   return (
-    <section id="warning-signs" className="py-24 bg-[#080D1B] border-t border-[#1E2C4A]/60 relative">
+    <section id="warning-signs" className="py-24 bg-[#080D1B]/94 border-t border-[#1E2C4A]/60 cc-section-edge relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
+        <div className="text-center max-w-3xl mx-auto mb-16 cc-header-stagger">
           <p className="text-xs uppercase tracking-widest text-[#53D8FF] font-mono font-semibold mb-3">
             Early Detection &amp; Empathy
           </p>
@@ -49,8 +50,8 @@ export const WarningSignsSection: React.FC = () => {
         </div>
 
         {/* Essential Compassion Caveat Banner */}
-        <div className="mb-12 bg-[#141F35] border border-[#53D8FF]/30 rounded-2xl p-6 sm:p-7 flex items-start gap-4 shadow-xl">
-          <div className="p-2.5 rounded-xl bg-[#53D8FF]/10 text-[#53D8FF] shrink-0 mt-0.5">
+        <div className="mb-12 bg-[#0D1528]/95 border border-[#53D8FF]/28 rounded-2xl p-6 sm:p-7 flex items-start gap-4 shadow-xl shadow-black/45">
+          <div className="p-2.5 rounded-xl bg-[#53D8FF]/10 text-[#53D8FF] shrink-0 mt-0.5 border border-[#53D8FF]/20">
             <Info className="w-5 h-5" />
           </div>
           <div>
@@ -65,7 +66,7 @@ export const WarningSignsSection: React.FC = () => {
 
         {/* Panel Switcher Tabs */}
         <div className="flex justify-center mb-8">
-          <div className="inline-flex p-1.5 bg-[#10182A] border border-[#1E2C4A] rounded-2xl">
+          <div className="inline-flex p-1.5 bg-[#0D1528] border border-[#1E2C4A]/85 rounded-2xl shadow-lg shadow-black/35">
             <button
               onClick={() => handleTabChange('experiencing')}
               className={`flex items-center gap-2 px-5 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
@@ -106,20 +107,21 @@ export const WarningSignsSection: React.FC = () => {
               {WARNING_SIGNS_EXPERIENCING.map((item, idx) => {
                 const isExpanded = expandedId === item.id;
                 return (
-                  <button
+                  <SpotlightButton
                     key={item.id}
                     type="button"
+                    maxTiltDeg={2}
                     aria-expanded={isExpanded}
                     onClick={() => handleExpand(item.id)}
                     className={`w-full text-left p-5 rounded-2xl border cc-interactive cursor-pointer ${
                       isExpanded
-                        ? 'bg-[#141F35] border-[#53D8FF] shadow-lg shadow-[#53D8FF]/10'
-                        : 'bg-[#10182A] border-[#1E2C4A] hover:bg-[#121B30] hover:border-[#53D8FF]/40'
+                        ? 'bg-[#111B33] border-[#53D8FF]/80 shadow-lg shadow-[#53D8FF]/10'
+                        : 'bg-[#0D1528]/95 border-[#1E2C4A]/85 hover:bg-[#10192E] hover:border-[#53D8FF]/40'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3 mb-2">
                       <div className="flex items-center gap-2.5">
-                        <span className="w-6 h-6 rounded-lg bg-[#1E2C4A] text-[#53D8FF] text-xs font-mono font-bold flex items-center justify-center shrink-0">
+                        <span className="w-6 h-6 rounded-lg bg-[#1A2642] text-[#53D8FF] text-xs font-mono font-bold flex items-center justify-center shrink-0">
                           0{idx + 1}
                         </span>
                         <h4 className="text-sm sm:text-base font-bold text-white font-display">
@@ -145,7 +147,7 @@ export const WarningSignsSection: React.FC = () => {
                         </p>
                       </div>
                     </SmoothCollapse>
-                  </button>
+                  </SpotlightButton>
                 );
               })}
             </div>
@@ -163,15 +165,16 @@ export const WarningSignsSection: React.FC = () => {
               {WARNING_SIGNS_PARTICIPATING.map((item, idx) => {
                 const isExpanded = expandedId === item.id;
                 return (
-                  <button
+                  <SpotlightButton
                     key={item.id}
                     type="button"
+                    maxTiltDeg={2}
                     aria-expanded={isExpanded}
                     onClick={() => handleExpand(item.id)}
                     className={`w-full text-left p-5 rounded-2xl border cc-interactive cursor-pointer ${
                       isExpanded
-                        ? 'bg-[#141F35] border-[#FF7777] shadow-lg shadow-[#FF7777]/10'
-                        : 'bg-[#10182A] border-[#1E2C4A] hover:bg-[#121B30] hover:border-[#FF7777]/40'
+                        ? 'bg-[#111B33] border-[#FF7777]/80 shadow-lg shadow-[#FF7777]/10'
+                        : 'bg-[#0D1528]/95 border-[#1E2C4A]/85 hover:bg-[#10192E] hover:border-[#FF7777]/40'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3 mb-2">
@@ -202,7 +205,7 @@ export const WarningSignsSection: React.FC = () => {
                         </p>
                       </div>
                     </SmoothCollapse>
-                  </button>
+                  </SpotlightButton>
                 );
               })}
             </div>

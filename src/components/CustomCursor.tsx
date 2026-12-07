@@ -206,48 +206,38 @@ export const CustomCursor: React.FC = () => {
         />
       ))}
 
-      {/* Smooth Trailing SafeNet Shield Ring */}
+      {/* Smooth Trailing Precision Ring */}
       <div
         ref={ringRef}
         className="fixed top-0 left-0 pointer-events-none transition-opacity duration-150"
         style={{
           opacity: visible ? 1 : 0,
-          marginLeft: '-22px',
-          marginTop: '-22px',
-          width: '44px',
-          height: '44px',
+          marginLeft: '-20px',
+          marginTop: '-20px',
+          width: '40px',
+          height: '40px',
           willChange: 'transform',
         }}
       >
         <div
-          className="w-full h-full rounded-full flex items-center justify-center transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          className="w-full h-full rounded-full transition-[transform,border-color,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
           style={{
             border: `1.5px solid ${ringColor}`,
             backgroundColor:
               mode === 'interactive'
-                ? 'rgba(105, 230, 177, 0.12)'
+                ? 'rgba(105, 230, 177, 0.10)'
                 : mode === 'orbit'
                 ? 'rgba(139, 124, 255, 0.12)'
-                : 'rgba(83, 216, 255, 0.06)',
+                : 'rgba(83, 216, 255, 0.04)',
+            boxShadow:
+              mode === 'interactive'
+                ? '0 0 18px -2px rgba(105, 230, 177, 0.32)'
+                : mode === 'orbit'
+                ? '0 0 18px -2px rgba(139, 124, 255, 0.35)'
+                : '0 0 14px -4px rgba(83, 216, 255, 0.22)',
             transform: `scale(${ringScale})`,
           }}
-        >
-          {/* Context Badge Micro-Label on Interactive or 3D Orbit Hover */}
-          {mode === 'interactive' && (
-            <span
-              className="absolute -bottom-5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-[#080D1B] border border-[#69E6B1]/60 text-[9px] font-bold tracking-wider uppercase text-[#69E6B1] whitespace-nowrap"
-            >
-              Safe Click
-            </span>
-          )}
-          {mode === 'orbit' && (
-            <span
-              className="absolute -bottom-5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-[#080D1B] border border-[#8B7CFF]/60 text-[9px] font-bold tracking-wider uppercase text-[#C4B5FD] whitespace-nowrap"
-            >
-              360° Orbit
-            </span>
-          )}
-        </div>
+        />
       </div>
 
       {/* Precision Shield-Tip Pointer */}
@@ -258,20 +248,17 @@ export const CustomCursor: React.FC = () => {
       >
         {mode === 'text' ? (
           <div className="relative -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
-            <div className="w-[2px] h-5 bg-[#53D8FF] rounded-full shadow-[0_0_8px_rgba(83,216,255,0.8)]" />
-            <span className="mt-1 px-1.5 py-0.5 rounded bg-[#080D1B] border border-[#53D8FF]/50 text-[8px] font-bold uppercase tracking-wider text-[#53D8FF] whitespace-nowrap">
-              Think First
-            </span>
+            <div className="w-[2px] h-5 bg-[#53D8FF] rounded-full shadow-[0_0_8px_rgba(83,216,255,0.75)]" />
           </div>
         ) : (
           <svg
-            width="24"
-            height="24"
+            width="22"
+            height="22"
             viewBox="0 0 24 24"
             fill="none"
             className="transition-transform duration-100"
             style={{
-              transform: `translate(-3px, -2px) scale(${pressed ? 0.88 : 1})`,
+              transform: `translate(-3px, -2px) scale(${pressed ? 0.86 : 1})`,
               filter: 'drop-shadow(0 2px 6px rgba(8, 13, 27, 0.85))',
             }}
           >
@@ -283,7 +270,6 @@ export const CustomCursor: React.FC = () => {
               strokeWidth="1.6"
               strokeLinejoin="round"
             />
-            {/* Tiny inner shield accent dot */}
             <circle cx="8.6" cy="9.2" r="1.4" fill="#080D1B" />
           </svg>
         )}

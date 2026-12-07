@@ -16,6 +16,7 @@ import {
 import { SAFETY_TOOLKIT_ITEMS } from '../data/contentData';
 import { calculateProgress } from '../utils/logic';
 import { playSound } from '../utils/audio';
+import { SpotlightCard } from './InteractiveSurface';
 
 const AUDIT_CHECKLIST = [
   { id: 'c1', label: 'My main social accounts (Instagram, TikTok, etc.) are set to Private mode.' },
@@ -52,22 +53,16 @@ export const SafetyToolkitSection: React.FC = () => {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
 
   const handleToggleAudit = (id: string) => {
-    playSound('click');
-    setCheckedAudit((prev) => {
-      const next = { ...prev, [id]: !prev[id] };
-      const count = Object.values(next).filter(Boolean).length;
-      if (count === AUDIT_CHECKLIST.length) {
-        playSound('success');
-      }
-      return next;
-    });
+    const next = { ...checkedAudit, [id]: !checkedAudit[id] };
+    const count = Object.values(next).filter(Boolean).length;
+    playSound(count === AUDIT_CHECKLIST.length ? 'toolkitComplete' : 'toolkitTap');
+    setCheckedAudit(next);
   };
 
   const handleCopyFilter = (words: string, index: number) => {
-    playSound('click');
     navigator.clipboard.writeText(words).then(() => {
       setCopiedIndex(index);
-      playSound('success');
+      playSound('copyConfirm');
       setTimeout(() => setCopiedIndex(null), 2000);
     }).catch(() => {
       // Fallback
@@ -97,11 +92,11 @@ export const SafetyToolkitSection: React.FC = () => {
   const strokeOffset = strokeDash - (strokeDash * auditPercent) / 100;
 
   return (
-    <section id="toolkit" className="py-24 bg-[#0A1021] border-t border-[#1E2C4A]/60 relative">
+    <section id="toolkit" className="py-24 bg-[#0A1021]/92 border-t border-[#1E2C4A]/65 cc-section-edge relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
+        <div className="text-center max-w-3xl mx-auto mb-16 cc-header-stagger">
           <div className="flex items-center justify-center gap-2 text-xs font-semibold tracking-wider uppercase text-[#53D8FF] mb-3">
             <span>Practical Digital Defense</span>
             <span aria-hidden="true" className="text-[#A7B3C9]">·</span>
@@ -116,7 +111,7 @@ export const SafetyToolkitSection: React.FC = () => {
         </div>
 
         {/* Realistic Safety Caveat Notice (Zero Thick Borders) */}
-        <div className="mb-14 bg-[#141F35] border border-[#1E2C4A] rounded-2xl p-6 sm:p-7 flex items-start gap-4">
+        <div className="mb-14 bg-[#0D1528]/95 border border-[#1E2C4A]/85 rounded-2xl p-6 sm:p-7 flex items-start gap-4">
           <div className="p-2.5 rounded-xl bg-[#53D8FF]/10 text-[#53D8FF] shrink-0 mt-0.5">
             <Info className="w-5 h-5" />
           </div>
@@ -134,7 +129,10 @@ export const SafetyToolkitSection: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-16">
           
           {/* Left Column: Platform Security Guides */}
-          <div className="lg:col-span-7 bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-8 shadow-xl">
+          <SpotlightCard
+            tilt={false}
+            className="lg:col-span-7 bg-[#0D1528]/95 border border-[#1E2C4A]/85 rounded-2xl p-6 sm:p-8 shadow-xl shadow-black/35"
+          >
             <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-[#1E2C4A]">
               <h3 className="text-lg font-bold text-white font-display flex items-center gap-2">
                 <Lock className="w-4 h-4 text-[#53D8FF]" />
@@ -149,13 +147,13 @@ export const SafetyToolkitSection: React.FC = () => {
                 <button
                   key={item.id}
                   onClick={() => {
-                    playSound('click');
+                    playSound('toolkitOpen');
                     setActiveToolkitTab(item.id);
                   }}
                   className={`px-3 py-2 text-xs font-semibold rounded-lg text-left truncate cc-interactive cursor-pointer ${
                     activeToolkitTab === item.id
                       ? 'bg-[#53D8FF] text-[#080D1B] shadow-md shadow-[#53D8FF]/15'
-                      : 'bg-[#141F35] text-[#A7B3C9] hover:text-white hover:bg-[#192642]'
+                      : 'bg-[#10192F] text-[#A7B3C9] hover:text-white hover:bg-[#14203B]'
                   }`}
                 >
                   {item.title}
@@ -179,14 +177,14 @@ export const SafetyToolkitSection: React.FC = () => {
                   Implementation Steps
                 </p>
                 {activeToolkit.actionSteps.map((step, i) => (
-                  <div key={i} className="flex items-start gap-2.5 bg-[#141F35] p-3 rounded-xl border border-[#1E2C4A]/60">
+                  <div key={i} className="flex items-start gap-2.5 bg-[#10192F] p-3 rounded-xl border border-[#1E2C4A]/70">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#53D8FF] mt-2 shrink-0" />
                     <span className="text-xs text-[#F4F7FF] leading-relaxed">{step}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="bg-[#0C1427] p-4 rounded-xl border border-[#1E2C4A] mt-4">
+              <div className="bg-[#090F1E] p-4 rounded-xl border border-[#1E2C4A] mt-4">
                 <p className="text-[11px] font-bold text-[#69E6B1] uppercase tracking-wider mb-1">
                   Pro-Tip for Fast Setup
                 </p>
@@ -195,10 +193,13 @@ export const SafetyToolkitSection: React.FC = () => {
                 </p>
               </div>
             </div>
-          </div>
+          </SpotlightCard>
 
           {/* Right Column: Interactive 8-Point Privacy Audit Checklist with Armor Gauge */}
-          <div className="lg:col-span-5 bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-8 shadow-xl">
+          <SpotlightCard
+            tilt={false}
+            className="lg:col-span-5 bg-[#0D1528]/95 border border-[#1E2C4A]/85 rounded-2xl p-6 sm:p-8 shadow-xl shadow-black/35"
+          >
             <div className="flex items-center justify-between mb-6 pb-4 border-b border-[#1E2C4A]">
               <div>
                 <span className="text-[10px] font-mono font-bold text-[#53D8FF] uppercase tracking-widest">
@@ -239,7 +240,7 @@ export const SafetyToolkitSection: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center justify-between mb-4 px-3 py-2 bg-[#141F35] rounded-xl border border-[#1E2C4A] text-xs">
+            <div className="flex items-center justify-between mb-4 px-3 py-2 bg-[#10192F] rounded-xl border border-[#1E2C4A] text-xs">
               <span className="text-[#A7B3C9]">Current Armor Level:</span>
               <span className="font-bold" style={{ color: armorColor }}>
                 {armorLevel} ({completedCount}/{AUDIT_CHECKLIST.length})
@@ -256,8 +257,8 @@ export const SafetyToolkitSection: React.FC = () => {
                     onClick={() => handleToggleAudit(item.id)}
                     className={`w-full flex items-start gap-3 p-3 rounded-xl border text-left cc-interactive cursor-pointer ${
                       isChecked
-                        ? 'bg-[#0D242E] border-[#69E6B1]/50 text-white'
-                        : 'bg-[#141F35] border-[#1E2C4A] text-[#A7B3C9] hover:text-white hover:border-[#53D8FF]/30'
+                        ? 'bg-[#0C2029] border-[#69E6B1]/50 text-white'
+                        : 'bg-[#10192F] border-[#1E2C4A] text-[#A7B3C9] hover:text-white hover:border-[#53D8FF]/35'
                     }`}
                   >
                     <div
@@ -274,12 +275,12 @@ export const SafetyToolkitSection: React.FC = () => {
                 );
               })}
             </div>
-          </div>
+          </SpotlightCard>
 
         </div>
 
         {/* Feature: One-Click Keyword Filter Generator */}
-        <div className="bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xl">
+        <div className="bg-[#0D1528]/95 border border-[#1E2C4A]/85 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xl shadow-black/35">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-[#1E2C4A]">
             <div>
               <span className="text-xs font-mono font-bold text-[#69E6B1] uppercase tracking-wider flex items-center gap-1.5">
@@ -299,9 +300,10 @@ export const SafetyToolkitSection: React.FC = () => {
             {PRESET_FILTERS.map((preset, idx) => {
               const isCopied = copiedIndex === idx;
               return (
-                <div
+                <SpotlightCard
                   key={preset.name}
-                  className="bg-[#141F35] border border-[#1E2C4A] rounded-xl p-5 flex flex-col justify-between"
+                  maxTiltDeg={2}
+                  className="bg-[#111B33]/95 border border-[#1E2C4A]/85 rounded-xl p-5 flex flex-col justify-between glow-card"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-2">
@@ -312,19 +314,19 @@ export const SafetyToolkitSection: React.FC = () => {
                         {preset.count} words
                       </span>
                     </div>
-                    <p className="text-xs text-[#A7B3C9] font-mono bg-[#0A1021] p-3 rounded-lg border border-white/[0.05] mb-4 break-words leading-relaxed">
+                    <p className="text-xs text-[#A7B3C9] font-mono bg-[#080D1B] p-3 rounded-lg border border-[#1E2C4A]/70 mb-4 break-words leading-relaxed">
                       {preset.words}
                     </p>
                   </div>
 
                   <button
                     onClick={() => handleCopyFilter(preset.words, idx)}
-                    className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-[#53D8FF]/10 hover:bg-[#53D8FF]/20 text-[#53D8FF] border border-[#53D8FF]/30 text-xs font-semibold cursor-pointer transition-colors"
+                    className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-[#53D8FF]/10 hover:bg-[#53D8FF]/20 text-[#53D8FF] border border-[#53D8FF]/30 text-xs font-semibold cursor-pointer cc-interactive"
                   >
                     {isCopied ? <Check className="w-3.5 h-3.5 text-[#69E6B1]" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{isCopied ? 'Copied to Clipboard!' : 'Copy Filter List'}</span>
                   </button>
-                </div>
+                </SpotlightCard>
               );
             })}
           </div>

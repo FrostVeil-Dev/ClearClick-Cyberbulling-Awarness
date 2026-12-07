@@ -14,6 +14,7 @@ import { FinalCtaSection } from './components/FinalCtaSection';
 import { Footer } from './components/Footer';
 import { LazySection } from './components/LazySection';
 import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal';
+import { AmbientBackdrop } from './components/AmbientBackdrop';
 
 const ScenarioSimulator = lazy(() =>
   import('./components/ScenarioSimulator').then((m) => ({
@@ -37,10 +38,7 @@ const DigitalPledgeSection = lazy(() =>
 );
 
 import { JOURNEY_SECTIONS, resolveActiveSectionId } from './utils/journeyProgress';
-import {
-  DEFAULT_REVEAL_OFFSET_PX,
-  collectSectionsToReveal
-} from './utils/scrollReveal';
+import { collectSectionsToReveal } from './utils/scrollReveal';
 import {
   isEditableElement,
   isArrowWidgetElement,
@@ -53,7 +51,11 @@ import {
   easeOutQuintic,
   shouldHoldProgrammaticSection
 } from './utils/smoothScroll';
-import { playSound } from './utils/audio';
+import {
+  playSound,
+  preloadSounds,
+  primeAudioOnFirstGesture
+} from './utils/audio';
 import { PledgeCertificateSummary } from './utils/share';
 
 export default function App() {
@@ -219,6 +221,11 @@ export default function App() {
   }, [cancelSmoothScroll]);
 
   useEffect(() => {
+    preloadSounds();
+    primeAudioOnFirstGesture();
+  }, []);
+
+  useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
       const action = resolveSectionShortcut(e, activeSection, {
         isEditable: isEditableElement(e.target),
@@ -231,20 +238,21 @@ export default function App() {
 
       if (action.type === 'toggle-help') {
         e.preventDefault();
-        playSound('click');
+        playSound('navMenu');
         setShortcutsOpen((prev) => !prev);
         return;
       }
 
       if (action.type === 'close-help') {
         e.preventDefault();
+        playSound('uiSecondary');
         setShortcutsOpen(false);
         return;
       }
 
       if (action.type === 'navigate') {
         e.preventDefault();
-        playSound('click');
+        playSound('navTransition');
         scrollTo(action.sectionId, { focusSection: true, announce: true });
       }
     };
@@ -369,7 +377,7 @@ export default function App() {
           metrics,
           flags,
           viewportHeight,
-          DEFAULT_REVEAL_OFFSET_PX
+          -90
         );
 
         indicesToReveal.forEach((idx) => {
@@ -429,7 +437,7 @@ export default function App() {
         }
       },
       {
-        rootMargin: `0px 0px -${DEFAULT_REVEAL_OFFSET_PX}px 0px`,
+        rootMargin: '0px 0px 90px 0px',
         threshold: 0.01
       }
     );
@@ -503,6 +511,7 @@ export default function App() {
         {liveAnnouncement}
       </div>
 
+      <AmbientBackdrop />
       <CustomCursor />
 
       {/* Sticky Navigation Bar */}
@@ -513,7 +522,7 @@ export default function App() {
       />
 
       {/* Main Page Flow */}
-      <main ref={mainRef} id="main-content" tabIndex={-1} className="flex-1 outline-none">
+      <main ref={mainRef} id="main-content" tabIndex={-1} className="relative z-10 flex-1 outline-none">
         {/* Section 1 & 2: Hero with 3D Smartphone Experience */}
         <HeroSection
           onExplore={() => scrollTo('understand')}
@@ -546,12 +555,12 @@ export default function App() {
         <DigitalCitizenSection />
 
         {/* Section 10: Social Media Safety Toolkit & Privacy Audit */}
-        <LazySection id="toolkit" variant="cards" bgOverride="bg-[#0A1021]">
+        <LazySection id="toolkit" variant="cards" bgOverride="bg-[#0A1021]/92">
           <SafetyToolkitSection />
         </LazySection>
 
         {/* Section 11: My Digital Pledge & Certificate Generator */}
-        <LazySection id="pledge" variant="cards" bgOverride="bg-[#080D1B]">
+        <LazySection id="pledge" variant="cards" bgOverride="bg-[#080D1B]/94">
           <DigitalPledgeSection onCertificateChange={setPledgeCertificate} />
         </LazySection>
 

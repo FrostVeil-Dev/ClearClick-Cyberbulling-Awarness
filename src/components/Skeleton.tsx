@@ -22,7 +22,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({
   return (
     <div
       aria-hidden="true"
-      className={`relative overflow-hidden bg-[#141F35]/90 border border-[#1E2C4A]/50 ${ROUNDED_MAP[rounded]} ${className}`}
+      className={`relative overflow-hidden bg-[#10192F]/90 border border-[#1E2C4A]/55 ${ROUNDED_MAP[rounded]} ${className}`}
     >
       <div className="clearclick-skeleton-shimmer absolute inset-0 pointer-events-none" />
     </div>
@@ -69,7 +69,7 @@ export const SectionSkeleton: React.FC<SectionSkeletonProps> = ({
             {Array.from({ length: preset.cardCount }).map((_, idx) => (
               <div
                 key={idx}
-                className="bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 space-y-4 shadow-xl"
+                className="bg-[#0D1528] border border-[#1E2C4A]/85 rounded-2xl p-6 space-y-4 shadow-xl"
               >
                 <div className="flex items-center justify-between">
                   <Skeleton className="h-10 w-10" rounded="xl" />
@@ -88,7 +88,7 @@ export const SectionSkeleton: React.FC<SectionSkeletonProps> = ({
             ))}
           </div>
         ) : (
-          <div className="bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-10 shadow-2xl">
+          <div className="bg-[#0D1528] border border-[#1E2C4A]/85 rounded-2xl p-6 sm:p-10 shadow-2xl">
             {/* Top Bar / Counter */}
             <div className="flex items-center justify-between gap-4 mb-6 pb-6 border-b border-[#1E2C4A]">
               <div className="space-y-2 flex-1">
@@ -103,7 +103,7 @@ export const SectionSkeleton: React.FC<SectionSkeletonProps> = ({
 
             {/* Prompt / Mockup Window */}
             {variant === 'simulator' ? (
-              <div className="bg-[#0C1325] border border-[#1E2C4A] rounded-xl p-5 sm:p-6 mb-8 space-y-4">
+              <div className="bg-[#090F1E] border border-[#1E2C4A] rounded-xl p-5 sm:p-6 mb-8 space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-white/[0.06]">
                   <div className="flex items-center gap-2">
                     <Skeleton className="h-2.5 w-2.5" rounded="full" />
@@ -134,7 +134,7 @@ export const SectionSkeleton: React.FC<SectionSkeletonProps> = ({
               {Array.from({ length: preset.optionRows }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center gap-4 p-4 rounded-xl bg-[#141F35]/60 border border-[#1E2C4A]"
+                  className="flex items-center gap-4 p-4 rounded-xl bg-[#10192F]/65 border border-[#1E2C4A]"
                 >
                   <Skeleton className="h-7 w-7 shrink-0" rounded="lg" />
                   <Skeleton

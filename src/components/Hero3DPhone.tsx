@@ -101,7 +101,7 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
       setStoryStage('supportive');
       pulseBurstRef.current = 1.0;
       refreshScreen(activeScenarioRef.current, 'supportive', 1.0);
-      playSound('success');
+      playSound('actionReport');
       if (onTransformCallback) {
         onTransformCallback();
       }
@@ -116,27 +116,27 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
   };
 
   const handleResetStory = () => {
-    playSound('flip');
+    playSound('uiSecondary');
     setStoryStage('hurtful');
     refreshScreen(activeScenarioRef.current, 'hurtful', 0);
   };
 
   const handleSwitchScenario = (idx: number) => {
-    playSound('click');
+    playSound('simScenario');
     setActiveScenarioIdx(idx);
     setStoryStage('hurtful');
     refreshScreen(idx, 'hurtful', 0);
   };
 
   const handleFinishChange = (id: FinishId) => {
-    playSound('click');
+    playSound('uiToggle');
     setFinishId(id);
     const finish = getFinishById(id);
     phoneRigRef.current?.applyFinish(finish);
   };
 
   const handleResetView = () => {
-    playSound('flip');
+    playSound('uiSecondary');
     setAutoRotate(true);
     cameraGoalRef.current = {
       active: true,
@@ -521,7 +521,7 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
       data-finish={finishId}
     >
       {/* 3D WebGL Viewport Container */}
-      <div className="relative w-full h-[500px] sm:h-[560px] rounded-3xl border border-[#1E2C4A]/80 bg-[#080D1B]/40 overflow-hidden">
+      <div className="relative w-full h-[500px] sm:h-[560px] rounded-3xl border border-[#1E2C4A]/75 bg-gradient-to-b from-[#090F20]/85 via-[#070B17]/90 to-[#0B1224]/85 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.8)] overflow-hidden">
         {/* Dedicated Empty WebGL Canvas Mount */}
         <div
           ref={mountRef}
@@ -532,7 +532,7 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
 
         {/* WebGL Fallback or Context Lost Guard */}
         {(!webglSupported || contextLost) && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0D1528] p-8 text-center z-20">
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#090F1E] p-8 text-center z-20">
             <div className="w-16 h-16 rounded-2xl bg-[#53D8FF]/15 flex items-center justify-center mb-4 text-[#53D8FF]">
               <Shield className="w-8 h-8" />
             </div>
@@ -548,7 +548,7 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
         {/* Top Minimal HUD Row (No backdrop-filter over WebGL, no pulsating dots) */}
         {hudVisible && (
           <div className="absolute top-3 left-3 right-3 flex items-start justify-between gap-2 pointer-events-none z-10">
-            <div className="max-w-[235px] sm:max-w-[260px] bg-[#0B1222]/94 border border-[#1E2C4A] rounded-xl px-3 py-2 shadow-xl">
+            <div className="max-w-[235px] sm:max-w-[260px] bg-[#090F1E]/95 border border-[#1E2C4A]/85 rounded-xl px-3 py-2 shadow-xl">
               <div className="flex items-center gap-2 text-[11px] font-semibold mb-0.5">
                 <span
                   className="w-2 h-2 rounded-full shrink-0"
@@ -563,8 +563,11 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
 
             <button
               type="button"
-              onClick={() => setHudVisible(false)}
-              className="pointer-events-auto inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0B1222]/94 hover:bg-[#141F35] border border-[#1E2C4A] text-[11px] font-medium text-[#A7B3C9] hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              onClick={() => {
+                playSound('uiToggle');
+                setHudVisible(false);
+              }}
+              className="pointer-events-auto inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#090F1E]/95 hover:bg-[#111B33] border border-[#1E2C4A]/85 text-[11px] font-medium text-[#A7B3C9] hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
               aria-label="Hide 3D viewport overlays"
             >
               <span>Zen View</span>
@@ -575,8 +578,11 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
         {!hudVisible && (
           <button
             type="button"
-            onClick={() => setHudVisible(true)}
-            className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B1222]/94 hover:bg-[#141F35] border border-[#1E2C4A] text-[11px] font-semibold text-[#53D8FF] cursor-pointer z-10 whitespace-nowrap"
+            onClick={() => {
+              playSound('uiToggle');
+              setHudVisible(true);
+            }}
+            className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#090F1E]/95 hover:bg-[#111B33] border border-[#1E2C4A]/85 text-[11px] font-semibold text-[#53D8FF] cursor-pointer z-10 whitespace-nowrap"
             aria-label="Show 3D viewport overlays"
           >
             <span>Show HUD</span>
@@ -584,7 +590,7 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
         )}
 
         {/* Bottom Primary Action Strip (No backdrop-blur over WebGL) */}
-        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-[#0B1222]/96 border border-[#1E2C4A] rounded-full p-1.5 shadow-2xl z-10 max-w-[96%] overflow-x-auto">
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-[#090F1E]/96 border border-[#1E2C4A]/90 rounded-full p-1.5 shadow-2xl z-10 max-w-[96%] overflow-x-auto">
           {storyStage !== 'supportive' ? (
             <button
               type="button"
@@ -623,7 +629,7 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
             <button
               type="button"
               onClick={handleResetStory}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#141F35] hover:bg-[#1E2C4A] text-[#CBD5E1] font-semibold text-xs rounded-full transition-colors cursor-pointer whitespace-nowrap"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#111B33] hover:bg-[#1A2642] text-[#CBD5E1] font-semibold text-xs rounded-full transition-colors cursor-pointer whitespace-nowrap"
               aria-label="Reset escalated thread"
             >
               <RefreshCw className="w-3.5 h-3.5" />
@@ -636,7 +642,7 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
           <button
             type="button"
             onClick={handleResetView}
-            className="p-1.5 rounded-full text-[#A7B3C9] hover:text-white hover:bg-[#141F35] transition-colors cursor-pointer shrink-0"
+            className="p-1.5 rounded-full text-[#A7B3C9] hover:text-white hover:bg-[#111B33] transition-colors cursor-pointer shrink-0"
             title="Reset 3D camera"
             aria-label="Reset 3D camera"
           >
@@ -645,8 +651,11 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
 
           <button
             type="button"
-            onClick={() => setDrawerExpanded((prev) => !prev)}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-medium text-[#A7B3C9] hover:text-white hover:bg-[#141F35] transition-colors cursor-pointer shrink-0"
+            onClick={() => {
+              playSound('uiToggle');
+              setDrawerExpanded((prev) => !prev);
+            }}
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-medium text-[#A7B3C9] hover:text-white hover:bg-[#111B33] transition-colors cursor-pointer shrink-0"
             aria-expanded={drawerExpanded}
             aria-label={drawerExpanded ? 'Collapse 3D studio dock' : 'Expand 3D studio dock'}
           >
@@ -662,7 +671,7 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
       {/* Collapsible Unified Studio Dock Below Viewport (Zero Viewport Occlusion) */}
       {drawerExpanded && (
         <div
-          className="w-full mt-3 rounded-2xl bg-[#0D1528] border border-[#1E2C4A] p-3.5 space-y-3 shadow-xl"
+          className="w-full mt-3 rounded-2xl bg-[#0B1224]/95 border border-[#1E2C4A]/85 p-3.5 space-y-3 shadow-xl shadow-black/50"
           data-testid="hero-3d-studio-dock"
         >
           {/* Row 1: Scenarios */}

@@ -18,6 +18,7 @@ import { playSound } from '../utils/audio';
 import { toggleExpandedCardIds } from '../utils/logic';
 import { SituationDiagnostic } from './SituationDiagnostic';
 import { SmoothCollapse } from './SmoothCollapse';
+import { SpotlightButton, SpotlightCard } from './InteractiveSurface';
 
 const iconMap: Record<string, React.ReactNode> = {
   MessageSquareWarning: <MessageSquareWarning className="w-5 h-5 text-[#FF7777]" />,
@@ -32,16 +33,17 @@ export const UnderstandSection: React.FC = () => {
   const [expandedCardIds, setExpandedCardIds] = useState<string[]>([]);
 
   const handleCardToggle = (id: string) => {
-    playSound('flip');
+    const isCurrentlyExpanded = expandedCardIds.includes(id);
+    playSound(isCurrentlyExpanded ? 'understandCollapse' : 'understandExpand');
     setExpandedCardIds((prev) => toggleExpandedCardIds(prev, id));
   };
 
   return (
-    <section id="understand" className="py-24 bg-[#080D1B] border-t border-[#1E2C4A]/60 relative">
+    <section id="understand" className="py-24 bg-[#080D1B]/94 border-t border-[#1E2C4A]/60 cc-section-edge relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
+        <div className="text-center max-w-3xl mx-auto mb-16 cc-header-stagger">
           <p className="text-xs uppercase tracking-widest text-[#53D8FF] font-mono font-semibold mb-3">
             Foundations of Digital Safety
           </p>
@@ -54,7 +56,10 @@ export const UnderstandSection: React.FC = () => {
         </div>
 
         {/* Formal Definition & Core Characteristics Box */}
-        <div className="mb-16 bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xl">
+        <SpotlightCard
+          tilt={false}
+          className="mb-16 bg-[#0D1528]/95 border border-[#1E2C4A]/85 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xl shadow-black/45"
+        >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             
             <div className="lg:col-span-6 space-y-4">
@@ -62,7 +67,7 @@ export const UnderstandSection: React.FC = () => {
                 <AlertCircle className="w-4 h-4" />
                 <span>The Core Definition</span>
               </div>
-              <div className="p-5 rounded-xl bg-[#0B1325] border border-[#1E2C4A] space-y-3">
+              <div className="p-5 rounded-xl bg-[#090F1E] border border-[#1E2C4A]/80 space-y-3">
                 <blockquote className="text-lg sm:text-xl text-white font-medium italic leading-relaxed">
                   “Cyberbullying is the use of digital technologies—including social media, messaging apps, gaming platforms, and online communities—to repeatedly hurt, threaten, embarrass, or target another person.”
                 </blockquote>
@@ -73,7 +78,7 @@ export const UnderstandSection: React.FC = () => {
             </div>
 
             {/* Context vs Cyberbullying Distinction */}
-            <div className="lg:col-span-6 bg-[#141F35] rounded-xl p-6 border border-[#1E2C4A]">
+            <div className="lg:col-span-6 bg-[#10192F] rounded-xl p-6 border border-[#1E2C4A]/80">
               <div className="flex items-center gap-2 mb-3 text-xs font-semibold text-[#69E6B1] uppercase tracking-wider">
                 <HelpCircle className="w-4 h-4" />
                 <span>Context, Repetition &amp; Impact Matter</span>
@@ -85,27 +90,28 @@ export const UnderstandSection: React.FC = () => {
                 Healthy online communities involve passionate debates and differing viewpoints. A single heated argument or mutual misunderstanding is not automatically cyberbullying. We evaluate:
               </p>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#F4F7FF]">
-                <li className="flex items-center gap-2 bg-[#10182A] p-2 rounded-lg border border-[#1E2C4A]/50">
-                  <Check className="w-3.5 h-3.5 text-[#53D8FF]" />
+                <li className="flex items-center gap-2 bg-[#0B1224] p-2.5 rounded-lg border border-[#1E2C4A]/65">
+                  <Check className="w-3.5 h-3.5 text-[#53D8FF] shrink-0" />
                   <span><strong>Repetition:</strong> Ongoing pattern vs isolated incident</span>
                 </li>
-                <li className="flex items-center gap-2 bg-[#10182A] p-2 rounded-lg border border-[#1E2C4A]/50">
-                  <Check className="w-3.5 h-3.5 text-[#53D8FF]" />
+                <li className="flex items-center gap-2 bg-[#0B1224] p-2.5 rounded-lg border border-[#1E2C4A]/65">
+                  <Check className="w-3.5 h-3.5 text-[#53D8FF] shrink-0" />
                   <span><strong>Intention:</strong> Deliberate harm vs awkward phrasing</span>
                 </li>
-                <li className="flex items-center gap-2 bg-[#10182A] p-2 rounded-lg border border-[#1E2C4A]/50">
-                  <Check className="w-3.5 h-3.5 text-[#53D8FF]" />
+                <li className="flex items-center gap-2 bg-[#0B1224] p-2.5 rounded-lg border border-[#1E2C4A]/65">
+                  <Check className="w-3.5 h-3.5 text-[#53D8FF] shrink-0" />
                   <span><strong>Power Imbalance:</strong> Mobbing/doxxing vs equal exchange</span>
                 </li>
-                <li className="flex items-center gap-2 bg-[#10182A] p-2 rounded-lg border border-[#1E2C4A]/50">
-                  <Check className="w-3.5 h-3.5 text-[#53D8FF]" />
+                <li className="flex items-center gap-2 bg-[#0B1224] p-2.5 rounded-lg border border-[#1E2C4A]/65">
+                  <Check className="w-3.5 h-3.5 text-[#53D8FF] shrink-0" />
                   <span><strong>Impact:</strong> Fear &amp; distress caused to the recipient</span>
                 </li>
               </ul>
             </div>
 
           </div>
-        </div>
+        {/* Formal Definition Closing */}
+        </SpotlightCard>
 
         {/* 6 Interactive Expandable Common Types Cards */}
         <div className="mb-6 flex items-center justify-between">
@@ -122,16 +128,17 @@ export const UnderstandSection: React.FC = () => {
             const isExpanded = expandedCardIds.includes(card.id);
 
             return (
-              <button
+              <SpotlightButton
                 key={card.id}
                 type="button"
+                maxTiltDeg={2.2}
                 data-card-id={card.id}
                 aria-expanded={isExpanded}
                 onClick={() => handleCardToggle(card.id)}
                 className={`group text-left w-full cursor-pointer rounded-2xl border cc-interactive p-6 min-h-[248px] flex flex-col justify-between ${
                   isExpanded
-                    ? 'bg-[#141F35] border-[#53D8FF] shadow-xl shadow-[#53D8FF]/10'
-                    : 'bg-[#10182A] border-[#1E2C4A] hover:border-[#53D8FF]/45 hover:bg-[#121B30] hover:-translate-y-0.5'
+                    ? 'bg-[#111B33] border-[#53D8FF]/80 shadow-xl shadow-[#53D8FF]/10'
+                    : 'bg-[#0D1528]/95 border-[#1E2C4A]/85 hover:border-[#53D8FF]/40 hover:bg-[#10192E] hover:-translate-y-0.5'
                 }`}
               >
                 <div className="w-full">
@@ -194,7 +201,7 @@ export const UnderstandSection: React.FC = () => {
                     }`}
                   />
                 </div>
-              </button>
+              </SpotlightButton>
             );
           })}
         </div>

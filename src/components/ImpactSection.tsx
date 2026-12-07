@@ -13,6 +13,11 @@ import {
 import { IMPACT_CATEGORIES, IMPACT_SCENARIOS } from '../data/contentData';
 import { playSound } from '../utils/audio';
 import { SmoothCollapse } from './SmoothCollapse';
+import {
+  MagneticButton,
+  SpotlightButton,
+  SpotlightCard
+} from './InteractiveSurface';
 
 export const ImpactSection: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<'emotional' | 'social' | 'academic' | 'digital'>('emotional');
@@ -30,27 +35,27 @@ export const ImpactSection: React.FC = () => {
   };
 
   const handleScenarioChange = (index: number) => {
-    playSound('click');
+    playSound('impactLayer');
     setSelectedScenarioIndex(index);
     setShowIntervention(false);
   };
 
   const handleTimelineChange = (timeline: 'immediate' | 'oneWeek' | 'oneMonth') => {
-    playSound('click');
+    playSound('impactLayer');
     setActiveTimeline(timeline);
   };
 
   const handleToggleIntervention = () => {
-    playSound('transform');
+    playSound(showIntervention ? 'uiSecondary' : 'impactReveal');
     setShowIntervention(!showIntervention);
   };
 
   return (
-    <section id="impact" className="py-24 bg-[#0A1021] border-t border-[#1E2C4A]/60 relative">
+    <section id="impact" className="py-24 bg-[#0A1021]/92 border-t border-[#1E2C4A]/60 cc-section-edge relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
+        <div className="text-center max-w-3xl mx-auto mb-16 cc-header-stagger">
           <p className="text-xs uppercase tracking-widest text-[#FF7777] font-mono font-semibold mb-3">
             The Ripple Effect
           </p>
@@ -68,16 +73,18 @@ export const ImpactSection: React.FC = () => {
             {IMPACT_CATEGORIES.map((cat) => {
               const isActive = activeCategory === cat.id;
               return (
-                <button
+                <SpotlightButton
                   key={cat.id}
+                  type="button"
+                  tilt={false}
                   onClick={() => {
-                    playSound('click');
+                    playSound('impactCategory');
                     setActiveCategory(cat.id);
                   }}
                   className={`flex items-center gap-3 p-4 rounded-xl border text-left cc-interactive cursor-pointer ${
                     isActive
-                      ? 'bg-[#141F35] border-[#53D8FF] shadow-lg shadow-[#53D8FF]/10 text-white'
-                      : 'bg-[#10182A] border-[#1E2C4A] text-[#A7B3C9] hover:bg-[#121B30] hover:text-white hover:border-[#53D8FF]/40'
+                      ? 'bg-[#111B33] border-[#53D8FF]/80 shadow-lg shadow-[#53D8FF]/10 text-white'
+                      : 'bg-[#0D1528]/95 border-[#1E2C4A]/85 text-[#A7B3C9] hover:bg-[#10192E] hover:text-white hover:border-[#53D8FF]/40'
                   }`}
                 >
                   <div className="p-2 rounded-lg bg-[#080D1B]">
@@ -91,7 +98,7 @@ export const ImpactSection: React.FC = () => {
                       {cat.title.split('&')[0]}
                     </p>
                   </div>
-                </button>
+                </SpotlightButton>
               );
             })}
           </div>
@@ -100,7 +107,11 @@ export const ImpactSection: React.FC = () => {
           {(() => {
             const currentCat = IMPACT_CATEGORIES.find((c) => c.id === activeCategory)!;
             return (
-              <div key={currentCat.id} className="bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xl cc-panel-swap">
+              <SpotlightCard
+                key={currentCat.id}
+                tilt={false}
+                className="bg-[#0D1528]/95 border border-[#1E2C4A]/85 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xl shadow-black/45 cc-panel-swap"
+              >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                   <div className="lg:col-span-7">
                     <div className="flex items-center gap-2 mb-2 text-xs font-semibold text-[#53D8FF] uppercase">
@@ -116,7 +127,7 @@ export const ImpactSection: React.FC = () => {
 
                     <div className="space-y-3">
                       {currentCat.points.map((pt, i) => (
-                        <div key={i} className="flex items-start gap-3 bg-[#141F35] p-3.5 rounded-xl border border-[#1E2C4A]/60">
+                        <div key={i} className="flex items-start gap-3 bg-[#10192F] p-3.5 rounded-xl border border-[#1E2C4A]/70">
                           <span className="w-1.5 h-1.5 rounded-full bg-[#53D8FF] mt-2 shrink-0" />
                           <p className="text-xs sm:text-sm text-[#F4F7FF] leading-relaxed">
                             {pt}
@@ -126,7 +137,7 @@ export const ImpactSection: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="lg:col-span-5 bg-[#141F35] border border-[#1E2C4A] rounded-2xl p-6 flex flex-col justify-center text-center">
+                  <div className="lg:col-span-5 bg-[#10192F] border border-[#1E2C4A]/80 rounded-2xl p-6 flex flex-col justify-center text-center">
                     <span className="text-3xl text-[#53D8FF] font-serif mb-2">“</span>
                     <p className="text-base sm:text-lg text-[#F4F7FF] italic font-medium leading-relaxed mb-4">
                       {currentCat.quote.replace(/"/g, '')}
@@ -136,14 +147,17 @@ export const ImpactSection: React.FC = () => {
                     </p>
                   </div>
                 </div>
-              </div>
+              </SpotlightCard>
             );
           })()}
         </div>
 
         {/* Standout Interactive Storytelling: "ONE MESSAGE. DIFFERENT CONSEQUENCES." */}
-        <div className="bg-[#0D1527] border border-[#1E2C4A] rounded-2xl p-6 sm:p-8 lg:p-10 shadow-2xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-80 h-80 bg-[#53D8FF]/5 rounded-full blur-3xl pointer-events-none" />
+        <SpotlightCard
+          tilt={false}
+          className="bg-[#0B1224]/96 border border-[#1E2C4A]/85 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-2xl shadow-black/50 relative overflow-hidden"
+        >
+          <div className="absolute top-0 right-0 w-80 h-80 bg-[#53D8FF]/[0.03] rounded-full blur-3xl pointer-events-none" />
 
           <div className="mb-8">
             <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
@@ -238,16 +252,18 @@ export const ImpactSection: React.FC = () => {
               </p>
             </div>
 
-            <button
+            <MagneticButton
+              type="button"
+              maxOffsetPx={3.5}
               onClick={handleToggleIntervention}
-              className={`px-5 py-2.5 rounded-xl text-xs font-bold cc-interactive cursor-pointer whitespace-nowrap ${
+              className={`px-5 py-2.5 rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap ${
                 showIntervention
-                  ? 'bg-[#69E6B1] text-[#080D1B] shadow-md shadow-[#69E6B1]/20'
+                  ? 'bg-[#69E6B1] text-[#080D1B] shadow-md shadow-[#69E6B1]/25'
                   : 'bg-[#69E6B1]/20 text-[#69E6B1] hover:bg-[#69E6B1]/30 border border-[#69E6B1]/40'
               }`}
             >
               {showIntervention ? '✓ Ally Intervention Active' : 'Simulate Ally Intervention'}
-            </button>
+            </MagneticButton>
           </div>
 
           <SmoothCollapse isOpen={showIntervention}>
@@ -262,7 +278,7 @@ export const ImpactSection: React.FC = () => {
             </div>
           </SmoothCollapse>
 
-        </div>
+        </SpotlightCard>
 
       </div>
     </section>

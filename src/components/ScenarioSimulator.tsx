@@ -18,6 +18,7 @@ import { SIMULATOR_SCENARIOS } from '../data/contentData';
 import { calculateSimulatorScore, SimulatorResult } from '../utils/logic';
 import { playSound } from '../utils/audio';
 import { SmoothCollapse } from './SmoothCollapse';
+import { MagneticButton, SpotlightCard } from './InteractiveSurface';
 
 export const ScenarioSimulator: React.FC = () => {
   const [currentScenarioIndex, setCurrentScenarioIndex] = useState(0);
@@ -31,7 +32,6 @@ export const ScenarioSimulator: React.FC = () => {
 
   const handleSelectOption = (optionId: string) => {
     if (hasSubmittedCurrent) return;
-    playSound('click');
     setSelectedAnswers({
       ...selectedAnswers,
       [scenario.id]: optionId
@@ -40,25 +40,25 @@ export const ScenarioSimulator: React.FC = () => {
 
     const option = scenario.options.find((o) => o.id === optionId);
     if (option?.isOptimal) {
-      playSound('success');
+      playSound('simOptimal');
     } else {
-      playSound('flip');
+      playSound('simResponse');
     }
   };
 
   const handleNext = () => {
-    playSound('click');
     if (currentScenarioIndex < totalScenarios - 1) {
+      playSound('simTransition');
       setCurrentScenarioIndex(currentScenarioIndex + 1);
       setHasSubmittedCurrent(false);
     } else {
       setIsFinished(true);
-      playSound('success');
+      playSound('simResult');
     }
   };
 
   const handleRestart = () => {
-    playSound('click');
+    playSound('uiSecondary');
     setSelectedAnswers({});
     setCurrentScenarioIndex(0);
     setHasSubmittedCurrent(false);
@@ -87,11 +87,11 @@ export const ScenarioSimulator: React.FC = () => {
       };
 
   return (
-    <section id="simulator" className="py-24 bg-[#080D1B] border-t border-[#1E2C4A]/60 relative">
+    <section id="simulator" className="py-24 bg-[#080D1B]/94 border-t border-[#1E2C4A]/60 cc-section-edge relative">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Section Header (Anti-Slop Clean Editorial) */}
-        <div className="text-center max-w-3xl mx-auto mb-14">
+        <div className="text-center max-w-3xl mx-auto mb-14 cc-header-stagger">
           <div className="flex items-center justify-center gap-2 text-xs font-semibold tracking-wider uppercase text-[#53D8FF] mb-3">
             <span>Ethical Decision Simulator</span>
             <span aria-hidden="true" className="text-[#A7B3C9]">·</span>
@@ -107,7 +107,10 @@ export const ScenarioSimulator: React.FC = () => {
 
         {!isFinished ? (
           /* Active Scenario Card */
-          <div className="bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+          <SpotlightCard
+            tilt={false}
+            className="bg-[#0D1528]/95 border border-[#1E2C4A]/85 rounded-2xl p-6 sm:p-10 shadow-2xl shadow-black/50 relative overflow-hidden"
+          >
             
             {/* Top Stepper & Live Score Counter */}
             <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-6 border-b border-[#1E2C4A]">
@@ -239,20 +242,22 @@ export const ScenarioSimulator: React.FC = () => {
                     </div>
 
                     <div className="flex justify-end">
-                      <button
+                      <MagneticButton
+                        type="button"
+                        maxOffsetPx={3.5}
                         onClick={handleNext}
-                        className="flex items-center gap-2 px-6 py-3 bg-[#53D8FF] hover:bg-[#6be0ff] text-[#080D1B] font-bold text-sm rounded-xl cc-interactive shadow-lg shadow-[#53D8FF]/20 cursor-pointer"
+                        className="flex items-center gap-2 px-6 py-3 bg-[#53D8FF] hover:bg-[#6be0ff] text-[#080D1B] font-bold text-sm rounded-xl shadow-lg shadow-[#53D8FF]/25 cursor-pointer"
                       >
                         <span>{currentScenarioIndex < totalScenarios - 1 ? 'Next Scenario' : 'View Final Results'}</span>
                         <ArrowRight className="w-4 h-4" />
-                      </button>
+                      </MagneticButton>
                     </div>
                   </div>
                 )}
               </SmoothCollapse>
             </div>
 
-          </div>
+          </SpotlightCard>
         ) : (
           /* Final Summary Screen */
           <div className="bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-8 sm:p-12 shadow-2xl text-center relative overflow-hidden animate-in zoom-in-95 duration-300">

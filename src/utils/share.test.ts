@@ -33,12 +33,14 @@ test('formatCertificateClipboardText includes recipient, date, commitments, and 
       'I will report hateful behavior promptly.'
     ],
     confirmedAtIso: '2026-11-30T18:00:00.000Z',
-    confirmedDateLabel: 'November 30, 2026'
+    confirmedDateLabel: 'November 30, 2026',
+    certificateId: 'CC-2026-A1B2C3'
   };
 
   const text = formatCertificateClipboardText(cert, 'https://clearclick.example.org/#resources');
   assert.match(text, /CLEARCLICK · DIGITAL RESPECT PLEDGE CERTIFICATE/);
   assert.match(text, /Issued to: Jordan/);
+  assert.match(text, /Credential ID: CC-2026-A1B2C3/);
   assert.match(text, /November 30, 2026 \(4 commitments signed\)/);
   assert.match(text, /• I will think carefully before commenting\./);
   assert.match(text, /https:\/\/clearclick\.example\.org\/#pledge$/);

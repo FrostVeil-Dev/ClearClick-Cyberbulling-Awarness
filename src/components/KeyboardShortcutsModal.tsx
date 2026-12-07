@@ -5,6 +5,7 @@ import {
   KEYBOARD_SHORTCUT_GROUPS,
   getRovingIndex
 } from '../utils/keyboardNavigation';
+import { playSound } from '../utils/audio';
 
 interface KeyboardShortcutsModalProps {
   isOpen: boolean;
@@ -122,7 +123,10 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
           <button
             ref={closeButtonRef}
             type="button"
-            onClick={onClose}
+            onClick={() => {
+              playSound('uiSecondary');
+              onClose();
+            }}
             aria-label="Close keyboard shortcuts dialog"
             className="p-2 rounded-lg bg-[#141F35] border border-[#1E2C4A] text-[#A7B3C9] hover:text-white hover:border-[#53D8FF]/50 transition-colors cursor-pointer shrink-0"
           >
@@ -164,6 +168,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
                     onKeyDown={(e) => handleListKeyDown(e, idx)}
                     onFocus={() => setFocusedIndex(idx)}
                     onClick={() => {
+                      playSound('navConfirm');
                       skipRestoreRef.current = true;
                       onSelectSection(section.id);
                       onClose();
@@ -218,7 +223,10 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
                 aria-checked={arrowSectionMode}
                 aria-label="Toggle Arrow-Key Section Navigation"
                 data-testid="toggle-arrow-section-mode"
-                onClick={onToggleArrowSectionMode}
+                onClick={() => {
+                  playSound('uiToggle');
+                  onToggleArrowSectionMode();
+                }}
                 className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors cursor-pointer ${
                   arrowSectionMode
                     ? 'bg-[#53D8FF] border-[#53D8FF]'

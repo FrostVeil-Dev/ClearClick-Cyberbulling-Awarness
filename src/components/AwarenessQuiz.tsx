@@ -18,6 +18,7 @@ import { QUIZ_QUESTIONS } from '../data/contentData';
 import { calculateQuizScore, QuizResult } from '../utils/logic';
 import { playSound } from '../utils/audio';
 import { SmoothCollapse } from './SmoothCollapse';
+import { MagneticButton, SpotlightCard } from './InteractiveSurface';
 
 export const AwarenessQuiz: React.FC = () => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -46,18 +47,18 @@ export const AwarenessQuiz: React.FC = () => {
   };
 
   const handleNext = () => {
-    playSound('click');
     if (currentQuestionIndex < totalQuestions - 1) {
+      playSound('quizNext');
       setCurrentQuestionIndex(currentQuestionIndex + 1);
       setShowExplanation(false);
     } else {
       setIsFinished(true);
-      playSound('success');
+      playSound('quizComplete');
     }
   };
 
   const handleRestart = () => {
-    playSound('click');
+    playSound('uiSecondary');
     setSelectedAnswers({});
     setCurrentQuestionIndex(0);
     setShowExplanation(false);
@@ -81,11 +82,11 @@ export const AwarenessQuiz: React.FC = () => {
   const strokeOffset = strokeDash - (strokeDash * result.percentage) / 100;
 
   return (
-    <section id="quiz" className="py-24 bg-[#0A1021] border-t border-[#1E2C4A]/60 relative">
+    <section id="quiz" className="py-24 bg-[#0A1021]/92 border-t border-[#1E2C4A]/60 cc-section-edge relative">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Section Header (Anti-Slop Clean Editorial) */}
-        <div className="text-center max-w-3xl mx-auto mb-14">
+        <div className="text-center max-w-3xl mx-auto mb-14 cc-header-stagger">
           <div className="flex items-center justify-center gap-2 text-xs font-semibold tracking-wider uppercase text-[#8B7CFF] mb-3">
             <span>Knowledge Evaluation</span>
             <span aria-hidden="true" className="text-[#A7B3C9]">·</span>
@@ -101,7 +102,10 @@ export const AwarenessQuiz: React.FC = () => {
 
         {!isFinished ? (
           /* Active Question Card */
-          <div className="bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+          <SpotlightCard
+            tilt={false}
+            className="bg-[#0D1528]/95 border border-[#1E2C4A]/85 rounded-2xl p-6 sm:p-10 shadow-2xl shadow-black/50 relative overflow-hidden"
+          >
             
             {/* Header / Category & Counter */}
             <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-[#1E2C4A]">
@@ -183,19 +187,21 @@ export const AwarenessQuiz: React.FC = () => {
                   </div>
 
                   <div className="flex justify-end">
-                    <button
+                    <MagneticButton
+                      type="button"
+                      maxOffsetPx={3.5}
                       onClick={handleNext}
-                      className="flex items-center gap-2 px-6 py-3 bg-[#53D8FF] hover:bg-[#6be0ff] text-[#080D1B] font-bold text-sm rounded-xl cc-interactive shadow-lg shadow-[#53D8FF]/20 cursor-pointer"
+                      className="flex items-center gap-2 px-6 py-3 bg-[#53D8FF] hover:bg-[#6be0ff] text-[#080D1B] font-bold text-sm rounded-xl shadow-lg shadow-[#53D8FF]/25 cursor-pointer"
                     >
                       <span>{currentQuestionIndex < totalQuestions - 1 ? 'Next Question' : 'See Final Evaluation'}</span>
                       <ArrowRight className="w-4 h-4" />
-                    </button>
+                    </MagneticButton>
                   </div>
                 </div>
               </SmoothCollapse>
             </div>
 
-          </div>
+          </SpotlightCard>
         ) : (
           /* Final Quiz Results Screen with Circular Score Gauge */
           <div className="bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-8 sm:p-12 shadow-2xl text-center relative overflow-hidden animate-in zoom-in-95 duration-300">
@@ -250,16 +256,21 @@ export const AwarenessQuiz: React.FC = () => {
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-4 mb-8">
-              <button
+              <MagneticButton
+                type="button"
+                maxOffsetPx={3.5}
                 onClick={handleRestart}
-                className="flex items-center gap-2 px-6 py-3 bg-[#53D8FF] hover:bg-[#6be0ff] text-[#080D1B] font-bold text-sm rounded-xl transition-all shadow-md cursor-pointer"
+                className="flex items-center gap-2 px-6 py-3 bg-[#53D8FF] hover:bg-[#6be0ff] text-[#080D1B] font-bold text-sm rounded-xl shadow-md shadow-[#53D8FF]/25 cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>Retake Quiz</span>
-              </button>
+              </MagneticButton>
 
               <button
-                onClick={() => setReviewMode(!reviewMode)}
+                onClick={() => {
+                  playSound('quizSelect');
+                  setReviewMode(!reviewMode);
+                }}
                 className="flex items-center gap-2 px-6 py-3 bg-[#141F35] hover:bg-[#1A2846] text-white border border-[#1E2C4A] font-semibold text-sm rounded-xl transition-all cursor-pointer"
               >
                 <span>{reviewMode ? 'Hide Answer Review' : 'Review Answers & Lessons'}</span>

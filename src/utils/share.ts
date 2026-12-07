@@ -7,6 +7,7 @@ export interface PledgeCertificateSummary {
   commitments: string[];
   confirmedAtIso: string;
   confirmedDateLabel: string;
+  certificateId?: string;
 }
 
 /**
@@ -46,6 +47,7 @@ export function formatCertificateClipboardText(
   return [
     'CLEARCLICK · DIGITAL RESPECT PLEDGE CERTIFICATE',
     `Issued to: ${recipient}`,
+    certificate.certificateId ? `Credential ID: ${certificate.certificateId}` : '',
     `Confirmed on: ${certificate.confirmedDateLabel} (${certificate.commitmentCount} commitments signed)`,
     '“I Choose Kindness. I Choose Respect. I Choose Responsibility.”',
     selectedLines ? `\nCommitments:\n${selectedLines}${extraLine}` : '',

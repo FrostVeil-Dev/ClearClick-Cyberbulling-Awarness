@@ -1,24 +1,98 @@
-import React from 'react';
-import { ArrowDown, CheckSquare, Sparkles, Shield, HeartHandshake, Eye } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+import { ArrowDown, CheckSquare } from 'lucide-react';
 import { Hero3DPhone } from './Hero3DPhone';
 import { playSound } from '../utils/audio';
+import { computeParallaxOffset } from '../utils/interactiveFx';
+import { MagneticButton, SpotlightCard } from './InteractiveSurface';
 
 interface HeroSectionProps {
   onExplore: () => void;
   onTakeQuiz: () => void;
 }
 
+const HERO_PARTICLES = [
+  { top: '14%', left: '5%', size: 'w-1.5 h-1.5', color: 'bg-[#53D8FF]/45', delay: '0s', duration: '7.5s', desktopOnly: false },
+  { top: '34%', left: '46%', size: 'w-1 h-1', color: 'bg-[#8B7CFF]/45', delay: '1.2s', duration: '6.8s', desktopOnly: true },
+  { top: '86%', left: '8%', size: 'w-1.5 h-1.5', color: 'bg-[#53D8FF]/35', delay: '2.1s', duration: '8.4s', desktopOnly: false },
+  { top: '20%', left: '88%', size: 'w-1.5 h-1.5', color: 'bg-[#53D8FF]/45', delay: '0.8s', duration: '9s', desktopOnly: false },
+  { top: '68%', left: '93%', size: 'w-1 h-1', color: 'bg-[#8B7CFF]/40', delay: '2.7s', duration: '7.2s', desktopOnly: false },
+  { top: '88%', left: '54%', size: 'w-1 h-1', color: 'bg-[#53D8FF]/40', delay: '1.6s', duration: '8.8s', desktopOnly: true }
+];
+
 export const HeroSection: React.FC<HeroSectionProps> = ({ onExplore, onTakeQuiz }) => {
+  const parallaxLeftRef = useRef<HTMLDivElement | null>(null);
+  const parallaxRightRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let rafId = 0;
+    const syncParallax = () => {
+      rafId = 0;
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      if (parallaxLeftRef.current) {
+        parallaxLeftRef.current.style.transform = `translate3d(0, ${computeParallaxOffset(y, 0.08, 46)}px, 0)`;
+      }
+      if (parallaxRightRef.current) {
+        parallaxRightRef.current.style.transform = `translate3d(0, ${computeParallaxOffset(y, -0.06, 40)}px, 0)`;
+      }
+    };
+
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(syncParallax);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
   return (
-    <section id="hero" className="relative min-h-[92vh] pt-24 pb-16 flex items-center overflow-hidden">
-      {/* Background Subtle Gradient Blobs */}
-      <div className="absolute top-1/4 left-1/10 w-96 h-96 bg-[#53D8FF]/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/10 w-96 h-96 bg-[#8B7CFF]/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-1/2 right-1/3 w-64 h-64 bg-[#69E6B1]/5 rounded-full blur-2xl pointer-events-none" />
+    <section id="hero" className="relative min-h-[92vh] pt-24 pb-16 flex items-center overflow-hidden bg-gradient-to-b from-[#070B18]/92 via-[#080D1B]/90 to-[#080D1B]/95">
+      {/* Parallax Background Subtle Dark Gradient Blobs */}
+      <div
+        ref={parallaxLeftRef}
+        aria-hidden="true"
+        className="absolute top-1/4 left-1/10 w-96 h-96 pointer-events-none will-change-transform"
+      >
+        <div className="w-full h-full bg-[#53D8FF]/[0.06] rounded-full blur-3xl cc-aurora-a" />
+      </div>
+      <div
+        ref={parallaxRightRef}
+        aria-hidden="true"
+        className="absolute bottom-1/4 right-1/10 w-96 h-96 pointer-events-none will-change-transform"
+      >
+        <div className="w-full h-full bg-[#8B7CFF]/[0.06] rounded-full blur-3xl cc-aurora-b" />
+      </div>
+      <div
+        aria-hidden="true"
+        className="absolute top-1/2 right-1/3 w-64 h-64 bg-[#38BDF8]/[0.035] rounded-full blur-2xl pointer-events-none"
+      />
+
+      {/* Sparse Subtle Floating Light Particles */}
+      <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden">
+        {HERO_PARTICLES.map((p, i) => (
+          <span
+            key={i}
+            className={`absolute rounded-full ${p.size} ${p.color} ${p.desktopOnly ? 'hidden md:block' : ''} cc-particle`}
+            style={{
+              top: p.top,
+              left: p.left,
+              animationDelay: p.delay,
+              animationDuration: p.duration
+            }}
+          />
+        ))}
+      </div>
 
       {/* Background Subtle Grid Texture */}
-      <div 
-        className="absolute inset-0 opacity-[0.03] pointer-events-none"
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 opacity-[0.024] pointer-events-none"
         style={{
           backgroundImage: `radial-gradient(#53D8FF 1px, transparent 1px)`,
           backgroundSize: '32px 32px'
@@ -27,77 +101,106 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExplore, onTakeQuiz 
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-          
+
           {/* Left Column: Headline, Narrative & Primary CTAs */}
           <div className="lg:col-span-6 flex flex-col justify-center text-left z-10">
-            
+
             {/* Editorial kicker */}
-            <div className="flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-[#53D8FF] mb-4">
+            <div
+              className="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wider uppercase text-[#53D8FF] mb-4 cc-hero-stagger"
+              style={{ animationDelay: '40ms' }}
+            >
               <span>Global Digital Respect Initiative</span>
               <span aria-hidden="true" className="text-[#A7B3C9]">·</span>
               <span className="text-[#A7B3C9] font-normal normal-case">Evidence-Based Educational Awareness</span>
             </div>
 
             {/* Main Headline */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.1] mb-6 font-display" style={{ textWrap: 'balance' }}>
+            <h1
+              className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.06] mb-6 font-display cc-hero-stagger"
+              style={{ textWrap: 'balance', animationDelay: '110ms' }}
+            >
               YOUR WORDS HAVE POWER.{' '}
-              <span className="bg-gradient-to-r from-[#53D8FF] via-[#8B7CFF] to-[#69E6B1] bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-[#8B7CFF] via-[#74A9FF] to-[#53D8FF] bg-clip-text text-transparent cc-gradient-text">
                 MAKE THEM COUNT.
               </span>
             </h1>
 
             {/* Supporting Prose */}
-            <p className="text-lg sm:text-xl text-[#A7B3C9] leading-relaxed mb-8 max-w-2xl font-normal">
+            <p
+              className="text-lg sm:text-xl text-[#A7B3C9] leading-relaxed mb-8 max-w-2xl font-normal cc-hero-stagger"
+              style={{ animationDelay: '180ms' }}
+            >
               The internet connects billions of people. But behind every screen is a real person.
               Discover how cyberbullying affects lives, how to recognise warning signs, and how{' '}
               <strong className="text-white font-semibold">YOU</strong> can help create a safer, more respectful digital community.
             </p>
 
             {/* Action Buttons */}
-            <div className="flex flex-wrap items-center gap-4 mb-10">
-              <button
+            <div
+              className="flex flex-wrap items-center gap-4 mb-10 cc-hero-stagger"
+              style={{ animationDelay: '250ms' }}
+            >
+              <MagneticButton
+                type="button"
+                onMouseEnter={() => playSound('uiHover')}
                 onClick={() => {
-                  playSound('click');
+                  playSound('uiPrimary');
                   onExplore();
                 }}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#53D8FF] hover:bg-[#6be0ff] text-[#080D1B] font-bold text-sm transition-all duration-200 shadow-lg shadow-[#53D8FF]/20 hover:scale-[1.02] cursor-pointer whitespace-nowrap"
+                className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#53D8FF] hover:bg-[#6be0ff] text-[#080D1B] font-bold text-sm shadow-lg shadow-[#53D8FF]/20 hover:shadow-[#53D8FF]/35 cursor-pointer whitespace-nowrap"
               >
                 <span>Explore the Mission</span>
-                <ArrowDown className="w-4 h-4" />
-              </button>
+                <ArrowDown className="w-4 h-4 transition-transform duration-300 group-hover:translate-y-0.5" />
+              </MagneticButton>
 
-              <button
+              <MagneticButton
+                type="button"
+                maxOffsetPx={3.5}
+                onMouseEnter={() => playSound('uiHover')}
                 onClick={() => {
-                  playSound('click');
+                  playSound('uiSecondary');
                   onTakeQuiz();
                 }}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#141F35] hover:bg-[#1A2846] text-[#F4F7FF] border border-[#1E2C4A] hover:border-[#53D8FF]/50 font-semibold text-sm transition-all duration-200 cursor-pointer whitespace-nowrap"
+                className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#0D1528]/95 hover:bg-[#131F3A] text-[#F4F7FF] border border-[#1E2C4A] hover:border-[#53D8FF]/45 font-semibold text-sm shadow-md shadow-black/40 cursor-pointer whitespace-nowrap"
               >
-                <CheckSquare className="w-4 h-4 text-[#53D8FF]" />
+                <CheckSquare className="w-4 h-4 text-[#53D8FF] transition-transform duration-300 group-hover:scale-110" />
                 <span>Take the Awareness Quiz</span>
-              </button>
+              </MagneticButton>
             </div>
 
             {/* Verified Trust Strip */}
-            <div className="pt-6 border-t border-[#1E2C4A]/80 grid grid-cols-3 gap-4 max-w-xl text-left">
-              <div>
-                <p className="font-display font-bold text-xl sm:text-2xl text-white">1 in 3</p>
+            <div
+              className="pt-6 border-t border-[#1E2C4A]/70 grid grid-cols-3 gap-3 sm:gap-4 max-w-xl text-left cc-hero-stagger"
+              style={{ animationDelay: '320ms' }}
+            >
+              <SpotlightCard
+                maxTiltDeg={1.8}
+                className="rounded-xl p-3.5 bg-[#0C1426]/90 border border-[#1E2C4A]/75 hover:border-[#53D8FF]/35"
+              >
+                <p className="font-display font-bold text-xl sm:text-2xl text-white tabular-nums">1 in 3</p>
                 <p className="text-xs text-[#A7B3C9] mt-0.5">Youths impacted globally (UNICEF)</p>
-              </div>
-              <div>
-                <p className="font-display font-bold text-xl sm:text-2xl text-[#69E6B1]">57%</p>
+              </SpotlightCard>
+              <SpotlightCard
+                maxTiltDeg={1.8}
+                className="rounded-xl p-3.5 bg-[#0C1426]/90 border border-[#1E2C4A]/75 hover:border-[#69E6B1]/35"
+              >
+                <p className="font-display font-bold text-xl sm:text-2xl text-[#69E6B1] tabular-nums">57%</p>
                 <p className="text-xs text-[#A7B3C9] mt-0.5">Harm stops when upstanders act (UNESCO)</p>
-              </div>
-              <div>
-                <p className="font-display font-bold text-xl sm:text-2xl text-[#53D8FF]">100%</p>
+              </SpotlightCard>
+              <SpotlightCard
+                maxTiltDeg={1.8}
+                className="rounded-xl p-3.5 bg-[#0C1426]/90 border border-[#1E2C4A]/75 hover:border-[#53D8FF]/35"
+              >
+                <p className="font-display font-bold text-xl sm:text-2xl text-[#53D8FF] tabular-nums">100%</p>
                 <p className="text-xs text-[#A7B3C9] mt-0.5">Anonymous, private & educational</p>
-              </div>
+              </SpotlightCard>
             </div>
 
           </div>
 
           {/* Right Column: 3D Smartphone Experience */}
-          <div className="lg:col-span-6 relative w-full flex items-center justify-center">
+          <div className="lg:col-span-6 relative w-full flex items-center justify-center cc-hero-stagger" style={{ animationDelay: '160ms' }}>
             <Hero3DPhone onTransformCallback={() => {}} />
           </div>
 

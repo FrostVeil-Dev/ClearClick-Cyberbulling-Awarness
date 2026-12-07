@@ -14,21 +14,22 @@ import {
 import { HELPLINE_RESOURCES } from '../data/contentData';
 import { playSound } from '../utils/audio';
 import { CyberHelplineDirectory } from './CyberHelplineDirectory';
+import { SpotlightCard } from './InteractiveSurface';
 
 export const ResourcesSection: React.FC = () => {
   const [activeAudience, setActiveAudience] = useState<'students' | 'parents' | 'teachers'>('students');
 
   const handleAudienceChange = (aud: 'students' | 'parents' | 'teachers') => {
-    playSound('click');
+    playSound('resourceSelect');
     setActiveAudience(aud);
   };
 
   return (
-    <section id="resources" className="py-24 bg-[#0A1021] border-t border-[#1E2C4A]/60 relative">
+    <section id="resources" className="py-24 bg-[#0A1021]/92 border-t border-[#1E2C4A]/65 cc-section-edge relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
+        <div className="text-center max-w-3xl mx-auto mb-16 cc-header-stagger">
           <p className="text-xs uppercase tracking-widest text-[#69E6B1] font-mono font-semibold mb-3">
             Cyber Cell Helplines &amp; Support Networks
           </p>
@@ -41,7 +42,7 @@ export const ResourcesSection: React.FC = () => {
         </div>
 
         {/* Emergency Guidance Disclaimer */}
-        <div className="mb-14 bg-[#211116] border border-[#FF7777]/50 rounded-2xl p-6 sm:p-7 flex items-start gap-4 shadow-xl">
+        <div className="mb-14 bg-[#160D17]/95 border border-[#FF7777]/38 rounded-2xl p-6 sm:p-7 flex items-start gap-4 shadow-xl shadow-black/30">
           <div className="p-2.5 rounded-xl bg-[#FF7777]/20 text-[#FF7777] shrink-0 mt-0.5">
             <AlertTriangle className="w-5 h-5" />
           </div>
@@ -60,7 +61,7 @@ export const ResourcesSection: React.FC = () => {
 
         {/* Audience Navigator Tabs */}
         <div className="flex justify-center mb-10">
-          <div className="inline-flex p-1.5 bg-[#10182A] border border-[#1E2C4A] rounded-2xl">
+          <div className="inline-flex p-1.5 bg-[#0D1528]/95 border border-[#1E2C4A]/85 rounded-2xl">
             {[
               { id: 'students', label: 'For Students', icon: <GraduationCap className="w-4 h-4" /> },
               { id: 'parents', label: 'For Parents & Guardians', icon: <Heart className="w-4 h-4" /> },
@@ -85,12 +86,12 @@ export const ResourcesSection: React.FC = () => {
         {/* Audience Detailed Cards */}
         <div className="mb-16">
           {activeAudience === 'students' && (
-            <div key="aud-students" className="bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-10 shadow-xl cc-panel-swap">
+            <div key="aud-students" className="bg-[#0D1528]/95 border border-[#1E2C4A]/85 rounded-2xl p-6 sm:p-10 shadow-xl shadow-black/35 cc-panel-swap">
               <h3 className="text-2xl font-bold text-white font-display mb-4">
                 Practical Steps for Students Experiencing Cyberbullying
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-[#141F35] p-5 rounded-xl border border-[#1E2C4A]">
+                <div className="bg-[#10192F] p-5 rounded-xl border border-[#1E2C4A]/85">
                   <span className="w-7 h-7 rounded-lg bg-[#53D8FF]/20 text-[#53D8FF] font-mono font-bold text-xs flex items-center justify-center mb-3">
                     01
                   </span>
@@ -100,7 +101,7 @@ export const ResourcesSection: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="bg-[#141F35] p-5 rounded-xl border border-[#1E2C4A]">
+                <div className="bg-[#10192F] p-5 rounded-xl border border-[#1E2C4A]/85">
                   <span className="w-7 h-7 rounded-lg bg-[#53D8FF]/20 text-[#53D8FF] font-mono font-bold text-xs flex items-center justify-center mb-3">
                     02
                   </span>
@@ -110,7 +111,7 @@ export const ResourcesSection: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="bg-[#141F35] p-5 rounded-xl border border-[#1E2C4A]">
+                <div className="bg-[#10192F] p-5 rounded-xl border border-[#1E2C4A]/85">
                   <span className="w-7 h-7 rounded-lg bg-[#53D8FF]/20 text-[#53D8FF] font-mono font-bold text-xs flex items-center justify-center mb-3">
                     03
                   </span>
@@ -124,12 +125,12 @@ export const ResourcesSection: React.FC = () => {
           )}
 
           {activeAudience === 'parents' && (
-            <div key="aud-parents" className="bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-10 shadow-xl cc-panel-swap">
+            <div key="aud-parents" className="bg-[#0D1528]/95 border border-[#1E2C4A]/85 rounded-2xl p-6 sm:p-10 shadow-xl shadow-black/35 cc-panel-swap">
               <h3 className="text-2xl font-bold text-white font-display mb-4">
                 Parental Guidance: Listening Without Judgment or Device Penalties
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-[#141F35] p-5 rounded-xl border border-[#1E2C4A]">
+                <div className="bg-[#10192F] p-5 rounded-xl border border-[#1E2C4A]/85">
                   <span className="w-7 h-7 rounded-lg bg-[#69E6B1]/20 text-[#69E6B1] font-mono font-bold text-xs flex items-center justify-center mb-3">
                     01
                   </span>
@@ -139,7 +140,7 @@ export const ResourcesSection: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="bg-[#141F35] p-5 rounded-xl border border-[#1E2C4A]">
+                <div className="bg-[#10192F] p-5 rounded-xl border border-[#1E2C4A]/85">
                   <span className="w-7 h-7 rounded-lg bg-[#69E6B1]/20 text-[#69E6B1] font-mono font-bold text-xs flex items-center justify-center mb-3">
                     02
                   </span>
@@ -149,7 +150,7 @@ export const ResourcesSection: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="bg-[#141F35] p-5 rounded-xl border border-[#1E2C4A]">
+                <div className="bg-[#10192F] p-5 rounded-xl border border-[#1E2C4A]/85">
                   <span className="w-7 h-7 rounded-lg bg-[#69E6B1]/20 text-[#69E6B1] font-mono font-bold text-xs flex items-center justify-center mb-3">
                     03
                   </span>
@@ -163,12 +164,12 @@ export const ResourcesSection: React.FC = () => {
           )}
 
           {activeAudience === 'teachers' && (
-            <div key="aud-teachers" className="bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-10 shadow-xl cc-panel-swap">
+            <div key="aud-teachers" className="bg-[#0D1528]/95 border border-[#1E2C4A]/85 rounded-2xl p-6 sm:p-10 shadow-xl shadow-black/35 cc-panel-swap">
               <h3 className="text-2xl font-bold text-white font-display mb-4">
                 Educator Protocol: Fostering Safe Digital Classrooms
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-[#141F35] p-5 rounded-xl border border-[#1E2C4A]">
+                <div className="bg-[#10192F] p-5 rounded-xl border border-[#1E2C4A]/85">
                   <span className="w-7 h-7 rounded-lg bg-[#8B7CFF]/20 text-[#8B7CFF] font-mono font-bold text-xs flex items-center justify-center mb-3">
                     01
                   </span>
@@ -178,7 +179,7 @@ export const ResourcesSection: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="bg-[#141F35] p-5 rounded-xl border border-[#1E2C4A]">
+                <div className="bg-[#10192F] p-5 rounded-xl border border-[#1E2C4A]/85">
                   <span className="w-7 h-7 rounded-lg bg-[#8B7CFF]/20 text-[#8B7CFF] font-mono font-bold text-xs flex items-center justify-center mb-3">
                     02
                   </span>
@@ -188,7 +189,7 @@ export const ResourcesSection: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="bg-[#141F35] p-5 rounded-xl border border-[#1E2C4A]">
+                <div className="bg-[#10192F] p-5 rounded-xl border border-[#1E2C4A]/85">
                   <span className="w-7 h-7 rounded-lg bg-[#8B7CFF]/20 text-[#8B7CFF] font-mono font-bold text-xs flex items-center justify-center mb-3">
                     03
                   </span>
@@ -211,9 +212,10 @@ export const ResourcesSection: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {HELPLINE_RESOURCES.map((hl, idx) => (
-              <div
+              <SpotlightCard
                 key={idx}
-                className="bg-[#10182A] border border-[#1E2C4A] rounded-xl p-5 flex flex-col justify-between glow-card"
+                maxTiltDeg={2.2}
+                className="bg-[#0D1528]/95 border border-[#1E2C4A]/85 rounded-xl p-5 flex flex-col justify-between glow-card"
               >
                 <div>
                   <span className="text-[10px] font-mono uppercase font-bold text-[#53D8FF] tracking-wider mb-1 block">
@@ -234,12 +236,13 @@ export const ResourcesSection: React.FC = () => {
                   href={hl.website}
                   target="_blank"
                   rel="noreferrer noopener"
+                  onClick={() => playSound('resourceOpen')}
                   className="inline-flex items-center gap-1.5 text-xs text-[#53D8FF] hover:underline font-semibold"
                 >
                   <span>Official Portal</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
-              </div>
+              </SpotlightCard>
             ))}
           </div>
         </div>

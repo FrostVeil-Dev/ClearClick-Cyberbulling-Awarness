@@ -8,6 +8,7 @@ import {
 import { MYTHS_AND_FACTS } from '../data/contentData';
 import { playSound } from '../utils/audio';
 import { SmoothCollapse } from './SmoothCollapse';
+import { SpotlightButton } from './InteractiveSurface';
 
 export const MythsFactsSection: React.FC = () => {
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({
@@ -16,7 +17,7 @@ export const MythsFactsSection: React.FC = () => {
   });
 
   const handleToggleReveal = (id: string) => {
-    playSound('flip');
+    playSound(revealedIds[id] ? 'understandCollapse' : 'understandExpand');
     setRevealedIds((prev) => ({
       ...prev,
       [id]: !prev[id]
@@ -24,11 +25,11 @@ export const MythsFactsSection: React.FC = () => {
   };
 
   return (
-    <section id="myths" className="py-24 bg-[#0A1021] border-t border-[#1E2C4A]/60 relative">
+    <section id="myths" className="py-24 bg-[#0A1021]/92 border-t border-[#1E2C4A]/65 cc-section-edge relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
+        <div className="text-center max-w-3xl mx-auto mb-16 cc-header-stagger">
           <p className="text-xs uppercase tracking-widest text-[#FF7777] font-mono font-semibold mb-3">
             Busting Online Misconceptions
           </p>
@@ -46,15 +47,16 @@ export const MythsFactsSection: React.FC = () => {
             const isRevealed = !!revealedIds[item.id];
 
             return (
-              <button
+              <SpotlightButton
                 key={item.id}
                 type="button"
+                maxTiltDeg={2.2}
                 aria-expanded={isRevealed}
                 onClick={() => handleToggleReveal(item.id)}
                 className={`w-full text-left p-6 rounded-2xl border cc-interactive cursor-pointer flex flex-col justify-between ${
                   isRevealed
-                    ? 'bg-[#141F35] border-[#53D8FF]/60 shadow-xl shadow-[#53D8FF]/5'
-                    : 'bg-[#10182A] border-[#1E2C4A] hover:border-[#FF7777]/50 hover:bg-[#121B30] hover:-translate-y-0.5'
+                    ? 'bg-[#111B33] border-[#53D8FF]/55 shadow-xl shadow-[#53D8FF]/10'
+                    : 'bg-[#0D1528]/95 border-[#1E2C4A]/85 hover:border-[#FF7777]/45 hover:bg-[#10192F] hover:-translate-y-0.5'
                 }`}
               >
                 <div className="w-full">
@@ -116,7 +118,7 @@ export const MythsFactsSection: React.FC = () => {
                     }`}
                   />
                 </div>
-              </button>
+              </SpotlightButton>
             );
           })}
         </div>

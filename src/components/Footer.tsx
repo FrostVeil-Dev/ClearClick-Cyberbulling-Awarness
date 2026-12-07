@@ -34,7 +34,7 @@ export const Footer: React.FC<FooterProps> = ({
   const statusTimerRef = useRef<number | null>(null);
 
   const handleNav = (id: string) => {
-    playSound('click');
+    playSound('navTransition');
     onNavigate(id);
   };
 
@@ -94,7 +94,7 @@ export const Footer: React.FC<FooterProps> = ({
   const handleCopyPlatformLink = async () => {
     const ok = await copyTextToClipboard(getPlatformUrl());
     if (ok) {
-      playSound('click');
+      playSound('copyConfirm');
       setTransientStatus('link');
     } else {
       setTransientStatus('error');
@@ -109,7 +109,7 @@ export const Footer: React.FC<FooterProps> = ({
     );
     const ok = await copyTextToClipboard(summaryText);
     if (ok) {
-      playSound('quizCorrect');
+      playSound('copyConfirm');
       setTransientStatus('certificate');
     } else {
       setTransientStatus('error');
@@ -117,13 +117,13 @@ export const Footer: React.FC<FooterProps> = ({
   };
 
   const handleGoToPledge = () => {
-    playSound('click');
+    playSound('navTransition');
     setShareOpen(false);
     onNavigate('pledge');
   };
 
   return (
-    <footer className="bg-[#050811] border-t border-[#1E2C4A] py-12 text-[#A7B3C9] no-print">
+    <footer className="relative z-10 bg-[#050811]/95 border-t border-[#1E2C4A] cc-section-edge py-12 text-[#A7B3C9] no-print">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-12">
@@ -207,13 +207,13 @@ export const Footer: React.FC<FooterProps> = ({
                   aria-expanded={shareOpen}
                   aria-haspopup="dialog"
                   onClick={() => {
-                    playSound('click');
+                    playSound('navMenu');
                     setShareOpen((prev) => !prev);
                   }}
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-xs font-semibold cc-btn-sheen cc-interactive cursor-pointer ${
                     shareOpen
                       ? 'bg-[#53D8FF]/15 border-[#53D8FF] text-[#53D8FF]'
-                      : 'bg-[#10182A] border-[#1E2C4A] text-white hover:border-[#53D8FF]/50 hover:text-[#53D8FF]'
+                      : 'bg-[#0D1528] border-[#1E2C4A] text-white hover:border-[#53D8FF]/55 hover:text-[#53D8FF]'
                   }`}
                 >
                   <Share2 className="w-3.5 h-3.5" />
@@ -232,7 +232,7 @@ export const Footer: React.FC<FooterProps> = ({
                   role="dialog"
                   aria-label="Share CLEARCLICK link or completion certificate"
                   data-testid="footer-share-panel"
-                  className="mt-3 sm:absolute sm:bottom-full sm:right-0 sm:mb-3 sm:w-96 z-30 rounded-2xl bg-[#0C1427] border border-[#1E2C4A] p-4 shadow-2xl shadow-black/70 space-y-3 animate-in fade-in-50"
+                  className="mt-3 sm:absolute sm:bottom-full sm:right-0 sm:mb-3 sm:w-96 z-30 rounded-2xl bg-[#090F1E] border border-[#1E2C4A] p-4 shadow-2xl shadow-black/75 space-y-3 animate-in fade-in-50"
                 >
                   <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#1E2C4A]/80">
                     <span className="text-xs font-mono font-bold uppercase tracking-wider text-white">
@@ -245,7 +245,7 @@ export const Footer: React.FC<FooterProps> = ({
                         shareButtonRef.current?.focus();
                       }}
                       aria-label="Close share options"
-                      className="p-1 rounded-lg text-[#A7B3C9] hover:text-white hover:bg-[#141F35] transition-colors cursor-pointer"
+                      className="p-1 rounded-lg text-[#A7B3C9] hover:text-white hover:bg-[#10192F] transition-colors cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -259,7 +259,7 @@ export const Footer: React.FC<FooterProps> = ({
                     className={`w-full flex items-start gap-3 p-3 rounded-xl border text-left transition-all cursor-pointer ${
                       copyStatus === 'link'
                         ? 'bg-[#69E6B1]/10 border-[#69E6B1]/50 text-white'
-                        : 'bg-[#10182A] border-[#1E2C4A] hover:border-[#53D8FF]/50 text-[#F4F7FF]'
+                        : 'bg-[#0D1528] border-[#1E2C4A] hover:border-[#53D8FF]/50 text-[#F4F7FF]'
                     }`}
                   >
                     <div className="w-8 h-8 rounded-lg bg-[#53D8FF]/10 border border-[#53D8FF]/30 flex items-center justify-center text-[#53D8FF] shrink-0">
@@ -290,7 +290,7 @@ export const Footer: React.FC<FooterProps> = ({
                       className={`w-full flex items-start gap-3 p-3 rounded-xl border text-left transition-all cursor-pointer ${
                         copyStatus === 'certificate'
                           ? 'bg-[#69E6B1]/10 border-[#69E6B1]/50 text-white'
-                          : 'bg-[#10182A] border-[#1E2C4A] hover:border-[#69E6B1]/50 text-[#F4F7FF]'
+                          : 'bg-[#0D1528] border-[#1E2C4A] hover:border-[#69E6B1]/50 text-[#F4F7FF]'
                       }`}
                     >
                       <div className="w-8 h-8 rounded-lg bg-[#69E6B1]/10 border border-[#69E6B1]/30 flex items-center justify-center text-[#69E6B1] shrink-0">

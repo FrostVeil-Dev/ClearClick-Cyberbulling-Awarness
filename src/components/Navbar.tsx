@@ -7,6 +7,7 @@ import {
   JourneyStatus
 } from '../utils/journeyProgress';
 import { getRovingIndex } from '../utils/keyboardNavigation';
+import { MagneticButton } from './InteractiveSurface';
 
 interface NavbarProps {
   onNavigate: (sectionId: string, options?: { focusSection?: boolean }) => void;
@@ -90,7 +91,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     const nextMuted = toggleAudioMute();
     setIsMuted(nextMuted);
     if (!nextMuted) {
-      playSound('click');
+      playSound('navConfirm');
     }
   };
 
@@ -127,8 +128,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => window.removeEventListener('resize', syncNavIndicator);
   }, [syncNavIndicator]);
 
-  const handleNavClick = (id: string, focusSection = true) => {
-    playSound('click');
+  const handleNavClick = (id: string, focusSection = true, sound: 'navTransition' | 'uiPrimary' = 'navTransition') => {
+    playSound(sound);
     onNavigate(id, { focusSection });
     setMobileMenuOpen(false);
   };
@@ -150,8 +151,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header
       className={`fixed top-0 left-0 right-0 z-40 backdrop-blur-md border-b transition-[background-color,border-color,box-shadow] duration-300 no-print ${
         isScrolled
-          ? 'bg-[#080D1B]/94 border-[#1E2C4A] shadow-xl shadow-black/35'
-          : 'bg-[#080D1B]/78 border-[#1E2C4A]/55'
+          ? 'bg-[#070B17]/95 border-[#1E2C4A]/85 shadow-xl shadow-black/50'
+          : 'bg-[#080D1B]/86 border-[#1E2C4A]/50'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 xl:gap-8">
@@ -162,8 +163,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           className="flex items-center gap-2.5 text-left group cursor-pointer shrink-0"
           aria-label="CLEARCLICK Home"
         >
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#53D8FF]/20 to-[#8B7CFF]/20 border border-[#53D8FF]/40 flex items-center justify-center text-[#53D8FF] group-hover:scale-105 transition-transform">
-            <Shield className="w-5 h-5 fill-[#53D8FF]/20" />
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#53D8FF]/16 to-[#8B7CFF]/16 border border-[#53D8FF]/35 flex items-center justify-center text-[#53D8FF] group-hover:scale-105 group-hover:border-[#53D8FF]/65 group-hover:shadow-[0_0_16px_-4px_rgba(83,216,255,0.45)] transition-all duration-300">
+            <Shield className="w-5 h-5 fill-[#53D8FF]/18 transition-transform duration-300 group-hover:scale-105" />
           </div>
           <div>
             <span className="font-display font-extrabold text-lg tracking-wider text-white inline-block whitespace-nowrap">
@@ -192,7 +193,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 aria-current={isActive ? 'location' : undefined}
                 onKeyDown={(e) => handleNavKeyDown(e, idx)}
                 onClick={() => handleNavClick(item.id)}
-                className={`relative py-1.5 transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer hover:text-white ${
+                className={`relative py-1.5 transition-[color,transform] duration-200 whitespace-nowrap shrink-0 cursor-pointer hover:text-white hover:-translate-y-[0.5px] ${
                   isActive ? 'text-[#53D8FF] font-semibold' : ''
                 }`}
               >
@@ -203,7 +204,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <span
             aria-hidden="true"
             data-testid="nav-active-indicator"
-            className="pointer-events-none absolute bottom-0 left-0 h-0.5 rounded-full bg-[#53D8FF] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+            className="pointer-events-none absolute bottom-0 left-0 h-0.5 rounded-full bg-gradient-to-r from-[#53D8FF] to-[#8B7CFF] shadow-[0_0_10px_rgba(83,216,255,0.55)] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
             style={{
               width: `${navIndicator.width}px`,
               transform: `translate3d(${navIndicator.left}px, 0, 0)`,
@@ -231,7 +232,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 cy="9"
                 r={ringRadius}
                 fill="none"
-                stroke="#263759"
+                stroke="#1E2C4A"
                 strokeWidth="2"
               />
               <circle
@@ -269,47 +270,51 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             data-testid="nav-keyboard-shortcuts-btn"
             onClick={() => {
-              playSound('click');
+              playSound('navMenu');
               onOpenShortcuts();
             }}
-            className="p-2 rounded-lg bg-[#141F35] border border-[#1E2C4A] text-[#A7B3C9] hover:text-[#53D8FF] hover:border-[#53D8FF]/40 cc-interactive cursor-pointer shrink-0"
+            className="group p-2 rounded-lg bg-[#0D1528] border border-[#1E2C4A] text-[#A7B3C9] hover:text-[#53D8FF] hover:border-[#53D8FF]/40 hover:bg-[#111B33] cc-interactive cursor-pointer shrink-0"
             aria-label="Open keyboard shortcuts and section navigator"
             title="Keyboard shortcuts (?)"
           >
-            <Keyboard className="w-4 h-4" />
+            <Keyboard className="w-4 h-4 transition-transform duration-200 group-hover:scale-110" />
           </button>
 
           {/* Audio Toggle */}
           <button
             type="button"
             onClick={handleAudioToggle}
-            className="p-2 rounded-lg bg-[#141F35] border border-[#1E2C4A] text-[#A7B3C9] hover:text-[#53D8FF] hover:border-[#53D8FF]/40 cc-interactive cursor-pointer shrink-0"
+            className="group p-2 rounded-lg bg-[#0D1528] border border-[#1E2C4A] text-[#A7B3C9] hover:text-[#53D8FF] hover:border-[#53D8FF]/40 hover:bg-[#111B33] cc-interactive cursor-pointer shrink-0"
             aria-label={isMuted ? 'Unmute procedural sounds' : 'Mute procedural sounds'}
             title={isMuted ? 'Unmute audio effects' : 'Mute audio effects'}
           >
             {isMuted ? (
-              <VolumeX className="w-4 h-4 text-[#FF7777]" />
+              <VolumeX className="w-4 h-4 text-[#FF7777] transition-transform duration-200 group-hover:scale-110" />
             ) : (
-              <Volume2 className="w-4 h-4 text-[#53D8FF]" />
+              <Volume2 className="w-4 h-4 text-[#53D8FF] transition-transform duration-200 group-hover:scale-110" />
             )}
           </button>
 
           {/* Quiz CTA */}
-          <button
+          <MagneticButton
             type="button"
-            onClick={() => handleNavClick('quiz')}
-            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-gradient-to-r from-[#53D8FF] to-[#8B7CFF] text-[#080D1B] hover:opacity-92 hover:-translate-y-px cc-interactive shadow-md cursor-pointer whitespace-nowrap shrink-0"
+            maxOffsetPx={3.5}
+            onClick={() => handleNavClick('quiz', true, 'uiPrimary')}
+            className="group hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-gradient-to-r from-[#53D8FF] to-[#8B7CFF] text-[#080D1B] hover:brightness-105 shadow-md shadow-[#53D8FF]/18 hover:shadow-[#53D8FF]/30 cursor-pointer whitespace-nowrap shrink-0"
           >
-            <CheckSquare className="w-3.5 h-3.5" />
+            <CheckSquare className="w-3.5 h-3.5 transition-transform duration-200 group-hover:scale-110" />
             <span>Take the Quiz</span>
-          </button>
+          </MagneticButton>
 
           {/* Mobile Hamburger Toggle */}
           <button
             ref={mobileMenuButtonRef}
             type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 rounded-lg bg-[#141F35] border border-[#1E2C4A] text-[#F4F7FF] hover:text-[#53D8FF] cc-interactive cursor-pointer shrink-0"
+            onClick={() => {
+              playSound('navMenu');
+              setMobileMenuOpen(!mobileMenuOpen);
+            }}
+            className="lg:hidden p-2 rounded-lg bg-[#0D1528] border border-[#1E2C4A] text-[#F4F7FF] hover:text-[#53D8FF] cc-interactive cursor-pointer shrink-0"
             aria-label="Toggle mobile menu"
             aria-expanded={mobileMenuOpen}
           >
@@ -378,6 +383,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => {
+                playSound('navMenu');
                 setMobileMenuOpen(false);
                 onOpenShortcuts();
               }}
@@ -388,7 +394,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => handleNavClick('quiz')}
+              onClick={() => handleNavClick('quiz', true, 'uiPrimary')}
               className="w-full flex items-center justify-center gap-2 py-3 bg-[#53D8FF] text-[#080D1B] font-bold text-sm rounded-xl cursor-pointer"
             >
               <CheckSquare className="w-4 h-4" />

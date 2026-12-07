@@ -14,6 +14,7 @@ import { CITIZEN_PRINCIPLES } from '../data/contentData';
 import { calculateProgress } from '../utils/logic';
 import { playSound } from '../utils/audio';
 import { SmoothCollapse } from './SmoothCollapse';
+import { SpotlightButton, SpotlightCard } from './InteractiveSurface';
 
 const iconMap: Record<string, React.ReactNode> = {
   HeartHandshake: <HeartHandshake className="w-5 h-5 text-[#FF7777]" />,
@@ -42,26 +43,21 @@ export const DigitalCitizenSection: React.FC = () => {
   const activePrinciple = CITIZEN_PRINCIPLES.find((p) => p.id === selectedPrincipleId)!;
 
   const handleToggleHabit = (index: number) => {
-    playSound('click');
-    setCheckedHabits((prev) => {
-      const next = { ...prev, [index]: !prev[index] };
-      const completedCount = Object.values(next).filter(Boolean).length;
-      if (completedCount === HABIT_ITEMS.length) {
-        playSound('success');
-      }
-      return next;
-    });
+    const next = { ...checkedHabits, [index]: !checkedHabits[index] };
+    const nextCompletedCount = Object.values(next).filter(Boolean).length;
+    playSound(nextCompletedCount === HABIT_ITEMS.length ? 'actionComplete' : 'uiToggle');
+    setCheckedHabits(next);
   };
 
   const completedCount = Object.values(checkedHabits).filter(Boolean).length;
   const progressPercent = calculateProgress(completedCount, HABIT_ITEMS.length);
 
   return (
-    <section id="citizenship" className="py-24 bg-[#080D1B] border-t border-[#1E2C4A]/60 relative">
+    <section id="citizenship" className="py-24 bg-[#080D1B]/94 border-t border-[#1E2C4A]/60 cc-section-edge relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
+        <div className="text-center max-w-3xl mx-auto mb-16 cc-header-stagger">
           <p className="text-xs uppercase tracking-widest text-[#53D8FF] font-mono font-semibold mb-3">
             Character &amp; Culture
           </p>
@@ -86,16 +82,18 @@ export const DigitalCitizenSection: React.FC = () => {
               const isSelected = selectedPrincipleId === principle.id;
 
               return (
-                <button
+                <SpotlightButton
                   key={principle.id}
+                  type="button"
+                  tilt={false}
                   onClick={() => {
-                    playSound('click');
+                    playSound('actionSelect');
                     setSelectedPrincipleId(principle.id);
                   }}
                   className={`w-full flex items-center justify-between p-3.5 rounded-xl border text-left cc-interactive cursor-pointer ${
                     isSelected
-                      ? 'bg-[#141F35] border-[#53D8FF] shadow-lg shadow-[#53D8FF]/10 text-white'
-                      : 'bg-[#10182A] border-[#1E2C4A] text-[#A7B3C9] hover:bg-[#121B30] hover:text-white hover:border-[#53D8FF]/40'
+                      ? 'bg-[#111B33] border-[#53D8FF]/80 shadow-lg shadow-[#53D8FF]/10 text-white'
+                      : 'bg-[#0D1528]/95 border-[#1E2C4A]/85 text-[#A7B3C9] hover:bg-[#10192E] hover:text-white hover:border-[#53D8FF]/40'
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -113,13 +111,16 @@ export const DigitalCitizenSection: React.FC = () => {
                   </div>
 
                   <ChevronRight className={`w-4 h-4 transition-transform duration-200 ${isSelected ? 'text-[#53D8FF] translate-x-1' : 'text-[#1E2C4A]'}`} />
-                </button>
+                </SpotlightButton>
               );
             })}
           </div>
 
           {/* Right Column: In-Depth Principle Card */}
-          <div className="lg:col-span-7 bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xl relative overflow-hidden">
+          <SpotlightCard
+            tilt={false}
+            className="lg:col-span-7 bg-[#0D1528]/95 border border-[#1E2C4A]/85 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xl shadow-black/45 relative overflow-hidden"
+          >
             <div key={activePrinciple.id} className="cc-panel-swap">
               <div className="flex items-center gap-2 mb-3 text-xs font-mono font-bold text-[#53D8FF] uppercase">
                 <span>Principle 0{activePrinciple.id} Breakdown</span>
@@ -133,7 +134,7 @@ export const DigitalCitizenSection: React.FC = () => {
                 {activePrinciple.summary}
               </p>
 
-              <div className="bg-[#141F35] p-5 rounded-xl border border-[#1E2C4A] mb-6">
+              <div className="bg-[#10192F] p-5 rounded-xl border border-[#1E2C4A]/80 mb-6">
                 <p className="text-xs font-bold text-[#69E6B1] uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-[#69E6B1]" />
                   <span>My Personal Commitment</span>
@@ -143,7 +144,7 @@ export const DigitalCitizenSection: React.FC = () => {
                 </p>
               </div>
 
-              <div className="bg-[#0C1427] p-5 rounded-xl border border-[#1E2C4A]">
+              <div className="bg-[#090F1E] p-5 rounded-xl border border-[#1E2C4A]/80">
                 <p className="text-xs font-bold text-[#53D8FF] uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
                   <Brain className="w-4 h-4 text-[#53D8FF]" />
                   <span>Real-World Scenario Test</span>
@@ -153,12 +154,12 @@ export const DigitalCitizenSection: React.FC = () => {
                 </p>
               </div>
             </div>
-          </div>
+          </SpotlightCard>
 
         </div>
 
         {/* Mini Interactive Checklist: "MY DIGITAL RESPONSIBILITY CHECKLIST" */}
-        <div className="bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-10 shadow-2xl">
+        <div className="bg-[#0D1528]/95 border border-[#1E2C4A]/85 rounded-2xl p-6 sm:p-10 shadow-2xl shadow-black/50">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
             <div>
               <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#69E6B1]">

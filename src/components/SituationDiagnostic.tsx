@@ -11,6 +11,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { playSound } from '../utils/audio';
+import { SpotlightCard } from './InteractiveSurface';
 
 interface DiagnosticQuestion {
   id: string;
@@ -123,19 +124,19 @@ export const SituationDiagnostic: React.FC = () => {
   const isComplete = Object.keys(answers).length === totalQuestions;
 
   const handleSelect = (qId: string, val: number) => {
-    playSound('click');
     const newAnswers = { ...answers, [qId]: val };
     setAnswers(newAnswers);
 
     if (currentStep < totalQuestions - 1) {
+      playSound('understandCard');
       setCurrentStep(currentStep + 1);
     } else {
-      playSound('success');
+      playSound('understandComplete');
     }
   };
 
   const handleReset = () => {
-    playSound('click');
+    playSound('uiSecondary');
     setAnswers({});
     setCurrentStep(0);
   };
@@ -190,7 +191,10 @@ export const SituationDiagnostic: React.FC = () => {
   }
 
   return (
-    <div className="bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-8 lg:p-10 shadow-2xl relative overflow-hidden">
+    <SpotlightCard
+      tilt={false}
+      className="bg-[#10182A]/95 border border-[#1E2C4A] rounded-2xl p-6 sm:p-8 lg:p-10 shadow-2xl shadow-black/35 relative overflow-hidden"
+    >
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-[#1E2C4A]">
         <div>
           <span className="text-xs font-mono font-bold text-[#53D8FF] uppercase tracking-wider flex items-center gap-1.5">
@@ -333,6 +337,6 @@ export const SituationDiagnostic: React.FC = () => {
           </div>
         </div>
       )}
-    </div>
+    </SpotlightCard>
   );
 };

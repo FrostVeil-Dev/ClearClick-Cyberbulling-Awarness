@@ -131,6 +131,35 @@ export function isPledgeValid(selectedIds: string[], minRequired: number = 3): b
   return selectedIds.length >= minRequired;
 }
 
+export function normalizePledgerName(rawName: string): string {
+  return rawName.trim().replace(/\s+/g, ' ');
+}
+
+export function isPledgeNameValid(rawName: string, minLength: number = 2): boolean {
+  return normalizePledgerName(rawName).length >= minLength;
+}
+
+export function canGeneratePledge(
+  rawName: string,
+  selectedIds: string[],
+  minRequired: number = 3
+): boolean {
+  return isPledgeNameValid(rawName) && isPledgeValid(selectedIds, minRequired);
+}
+
+export function generateCertificateId(recipientName: string, date: Date): string {
+  const normalized = normalizePledgerName(recipientName).toUpperCase() || 'CITIZEN';
+  const year = date.getUTCFullYear();
+  let hash = 2166136261;
+  const seed = `${normalized}|${year}|${date.getUTCMonth() + 1}|${date.getUTCDate()}`;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash ^= seed.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const suffix = (hash >>> 0).toString(16).toUpperCase().padStart(6, '0').slice(0, 6);
+  return `CC-${year}-${suffix}`;
+}
+
 export function formatPledgeDate(date: Date): string {
   return date.toLocaleDateString('en-US', {
     year: 'numeric',

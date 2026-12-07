@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { ACTION_STEPS } from '../data/contentData';
 import { playSound } from '../utils/audio';
+import { SpotlightButton, SpotlightCard } from './InteractiveSurface';
 
 const stepIcons = [
   <PauseCircle key="1" className="w-6 h-6 text-[#53D8FF]" />,
@@ -28,16 +29,16 @@ export const ActionGuideSection: React.FC = () => {
   const currentStep = ACTION_STEPS[selectedStepIndex];
 
   const handleStepClick = (index: number) => {
-    playSound('click');
+    playSound('actionSelect');
     setSelectedStepIndex(index);
   };
 
   return (
-    <section id="action-guide" className="py-24 bg-[#0A1021] border-t border-[#1E2C4A]/60 relative">
+    <section id="action-guide" className="py-24 bg-[#0A1021]/92 border-t border-[#1E2C4A]/60 cc-section-edge relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
+        <div className="text-center max-w-3xl mx-auto mb-16 cc-header-stagger">
           <p className="text-xs uppercase tracking-widest text-[#69E6B1] font-mono font-semibold mb-3">
             Practical Emergency Playbook
           </p>
@@ -62,17 +63,19 @@ export const ActionGuideSection: React.FC = () => {
               const isSelected = selectedStepIndex === idx;
 
               return (
-                <button
+                <SpotlightButton
                   key={step.stepNumber}
+                  type="button"
+                  tilt={false}
                   onClick={() => handleStepClick(idx)}
                   className={`w-full flex items-center justify-between p-4 rounded-xl border text-left cc-interactive cursor-pointer ${
                     isSelected
-                      ? 'bg-[#141F35] border-[#53D8FF] shadow-lg shadow-[#53D8FF]/10 text-white'
-                      : 'bg-[#10182A] border-[#1E2C4A] text-[#A7B3C9] hover:bg-[#121B30] hover:text-white hover:border-[#53D8FF]/40'
+                      ? 'bg-[#111B33] border-[#53D8FF]/80 shadow-lg shadow-[#53D8FF]/10 text-white'
+                      : 'bg-[#0D1528]/95 border-[#1E2C4A]/85 text-[#A7B3C9] hover:bg-[#10192E] hover:text-white hover:border-[#53D8FF]/40'
                   }`}
                 >
                   <div className="flex items-center gap-3.5">
-                    <div className={`p-2.5 rounded-lg transition-colors duration-200 ${isSelected ? 'bg-[#53D8FF]/20 text-[#53D8FF]' : 'bg-[#080D1B] text-[#A7B3C9]'}`}>
+                    <div className={`p-2.5 rounded-lg transition-colors duration-200 ${isSelected ? 'bg-[#53D8FF]/18 text-[#53D8FF]' : 'bg-[#080D1B] text-[#A7B3C9]'}`}>
                       {stepIcons[idx]}
                     </div>
                     <div>
@@ -89,14 +92,17 @@ export const ActionGuideSection: React.FC = () => {
                   </div>
 
                   <ChevronRight className={`w-4 h-4 transition-transform duration-200 ${isSelected ? 'text-[#53D8FF] translate-x-1' : 'text-[#1E2C4A]'}`} />
-                </button>
+                </SpotlightButton>
               );
             })}
           </div>
 
           {/* Right Column: Active Step In-Depth Card */}
-          <div className="lg:col-span-7 bg-[#10182A] border border-[#1E2C4A] rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xl relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-[#53D8FF]/5 rounded-full blur-3xl pointer-events-none" />
+          <SpotlightCard
+            tilt={false}
+            className="lg:col-span-7 bg-[#0D1528]/95 border border-[#1E2C4A]/85 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xl shadow-black/45 relative overflow-hidden"
+          >
+            <div className="absolute top-0 right-0 w-64 h-64 bg-[#53D8FF]/[0.03] rounded-full blur-3xl pointer-events-none" />
 
             <div key={currentStep.stepNumber} className="cc-panel-swap">
               <div className="flex items-center gap-2 mb-3 text-xs font-mono font-bold text-[#53D8FF] uppercase">
@@ -123,7 +129,7 @@ export const ActionGuideSection: React.FC = () => {
             </div>
 
             {/* Practical Checklist Tips */}
-            <div className="mb-6 bg-[#141F35] p-5 rounded-xl border border-[#1E2C4A]">
+            <div className="mb-6 bg-[#10192F] p-5 rounded-xl border border-[#1E2C4A]/80">
               <p className="text-xs font-bold text-[#53D8FF] uppercase tracking-wider mb-3">
                 Action Checklist
               </p>
@@ -138,7 +144,7 @@ export const ActionGuideSection: React.FC = () => {
             </div>
 
             {/* Real World Concrete Action Example */}
-            <div className="bg-[#0C1427] p-4 rounded-xl border border-[#1E2C4A]">
+            <div className="bg-[#090F1E] p-4 rounded-xl border border-[#1E2C4A]/80">
               <p className="text-[11px] font-bold text-[#FF7777] uppercase tracking-wider mb-1">
                 Concrete Script / Example
               </p>
@@ -148,12 +154,12 @@ export const ActionGuideSection: React.FC = () => {
             </div>
             </div>
 
-          </div>
+          </SpotlightCard>
 
         </div>
 
         {/* Separate Dedicated Section: The Responsible Bystander (Upstander) Guide */}
-        <div className="bg-gradient-to-br from-[#10182A] to-[#141F35] border border-[#1E2C4A] rounded-2xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+        <div className="bg-gradient-to-br from-[#0B1224] to-[#0E172D] border border-[#1E2C4A]/85 rounded-2xl p-6 sm:p-10 shadow-2xl shadow-black/50 relative overflow-hidden">
           <div className="max-w-3xl mb-8">
             <div className="flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-[#69E6B1] mb-3">
               <span>Upstander Mobilization</span>
@@ -204,7 +210,11 @@ export const ActionGuideSection: React.FC = () => {
                 icon: <Sparkles className="w-4 h-4 text-[#69E6B1]" />
               }
             ].map((item, i) => (
-              <div key={i} className="bg-[#080D1B]/60 p-4 rounded-xl border border-[#1E2C4A]/80 glow-card">
+              <SpotlightCard
+                key={i}
+                maxTiltDeg={2.2}
+                className="bg-[#080D1B]/72 p-4 rounded-xl border border-[#1E2C4A]/85 glow-card"
+              >
                 <div className="flex items-center gap-2 mb-2">
                   <div className="p-1.5 rounded-lg bg-[#141F35]">
                     {item.icon}
@@ -216,7 +226,7 @@ export const ActionGuideSection: React.FC = () => {
                 <p className="text-xs text-[#A7B3C9] leading-relaxed">
                   {item.desc}
                 </p>
-              </div>
+              </SpotlightCard>
             ))}
           </div>
         </div>
