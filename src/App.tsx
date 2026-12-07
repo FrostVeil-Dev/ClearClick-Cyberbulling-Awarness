@@ -401,13 +401,17 @@ export default function App() {
     revealSyncRef.current = registerAndSyncSections;
     revealTargetRef.current = (targetId: string) => {
       const el = document.getElementById(targetId);
-      if (!el || el.id === 'hero' || el.getAttribute('data-skeleton') === 'true') {
+      if (!el) return;
+      const sectionEl = el.matches('main > section')
+        ? el
+        : (el.closest('main > section') as HTMLElement | null);
+      if (!sectionEl || sectionEl.id === 'hero' || sectionEl.getAttribute('data-skeleton') === 'true') {
         return;
       }
-      revealedSet.add(el);
-      markRevealed(el);
-      if (observedSet.has(el)) {
-        observer?.unobserve(el);
+      revealedSet.add(sectionEl);
+      markRevealed(sectionEl);
+      if (observedSet.has(sectionEl)) {
+        observer?.unobserve(sectionEl);
       }
     };
 

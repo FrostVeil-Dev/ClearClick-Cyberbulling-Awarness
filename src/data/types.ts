@@ -123,3 +123,36 @@ export interface HelplineResource {
   description: string;
   website: string;
 }
+
+export type CyberRegionId = 'uae' | 'india' | 'usa' | 'europe';
+
+export type CyberHelpCategory = 'emergency' | 'cyber-cell' | 'child-safety' | 'crisis-support';
+
+export interface CyberHelpEntry {
+  id: string;
+  region: CyberRegionId;
+  jurisdiction: string;
+  authority: string;
+  serviceName: string;
+  category: CyberHelpCategory;
+  phone?: string;
+  phoneNote?: string;
+  secondaryChannel?: string;
+  email?: string;
+  portalLabel?: string;
+  portalUrl?: string;
+  availability: string;
+  whenToUse: string;
+}
+
+export interface CyberRegionTabMeta {
+  id: CyberRegionId;
+  label: string;
+  shortLabel: string;
+  badge: string;
+  headline: string;
+  summary: string;
+  emergencyCode: string;
+  emergencyNote: string;
+}
+

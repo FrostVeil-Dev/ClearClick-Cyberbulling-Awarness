@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { HELPLINE_RESOURCES } from '../data/contentData';
 import { playSound } from '../utils/audio';
+import { CyberHelplineDirectory } from './CyberHelplineDirectory';
 
 export const ResourcesSection: React.FC = () => {
   const [activeAudience, setActiveAudience] = useState<'students' | 'parents' | 'teachers'>('students');
@@ -29,13 +30,13 @@ export const ResourcesSection: React.FC = () => {
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
           <p className="text-xs uppercase tracking-widest text-[#69E6B1] font-mono font-semibold mb-3">
-            Support Networks &amp; Verified Helplines
+            Cyber Cell Helplines &amp; Support Networks
           </p>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-6 font-display" style={{ textWrap: 'balance' }}>
             YOU ARE NOT ALONE.
           </h2>
           <p className="text-base sm:text-lg text-[#A7B3C9] leading-relaxed">
-            Whether you are a student navigating cruelty, a parent seeking guidance, or an educator fostering classroom safety, trustworthy human support is always within reach.
+            Reach official cybercrime cells, police security lines, and confidential counseling across UAE, India, the United States, and Europe—plus tailored action steps for students, parents, and educators.
           </p>
         </div>
 
@@ -49,10 +50,13 @@ export const ResourcesSection: React.FC = () => {
               Emergency &amp; Crisis Advisory Notice
             </h3>
             <p className="text-xs sm:text-sm text-[#FFBDBD] leading-relaxed">
-              <strong>If someone is in immediate physical danger, self-harm crisis, or emergency distress, please contact emergency services (such as 911, 999, 112) or call a crisis hotline immediately.</strong> CLEARCLICK is an educational social awareness project designed to teach digital respect; it is not an emergency psychiatric, medical, or law enforcement reporting service.
+              <strong>If someone is in immediate physical danger, self-harm crisis, or emergency distress, please contact emergency services (such as 999 in UAE, 112 in India/EU, 911 in US) or call a crisis hotline immediately.</strong> CLEARCLICK is an educational social awareness project designed to teach digital respect; it is not an emergency psychiatric, medical, or law enforcement reporting service.
             </p>
           </div>
         </div>
+
+        {/* Regional Cyber Cell & Security Helpline Directory (UAE, India, USA, Europe) */}
+        <CyberHelplineDirectory />
 
         {/* Audience Navigator Tabs */}
         <div className="flex justify-center mb-10">

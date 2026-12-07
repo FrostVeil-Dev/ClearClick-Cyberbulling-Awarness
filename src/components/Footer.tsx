@@ -177,6 +177,11 @@ export const Footer: React.FC<FooterProps> = ({
                   Digital Awareness Quiz
                 </button>
               </li>
+              <li>
+                <button type="button" onClick={() => handleNav('cyber-helplines')} className="hover:text-white transition-colors cursor-pointer">
+                  Cyber Cell &amp; Regional Helplines
+                </button>
+              </li>
             </ul>
           </div>
 
