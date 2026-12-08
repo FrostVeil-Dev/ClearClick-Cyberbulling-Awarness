@@ -1,21 +1,32 @@
-import React, { lazy, useState, useEffect, useRef, useCallback } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useRef, useCallback } from 'react';
 import { Navbar } from './components/Navbar';
 import { CustomCursor } from './components/CustomCursor';
 import { HeroSection } from './components/HeroSection';
-import { UnderstandSection } from './components/UnderstandSection';
-import { ImpactSection } from './components/ImpactSection';
-import { WarningSignsSection } from './components/WarningSignsSection';
-import { ActionGuideSection } from './components/ActionGuideSection';
-import { DigitalCitizenSection } from './components/DigitalCitizenSection';
-import { MythsFactsSection } from './components/MythsFactsSection';
-import { StatisticsSection } from './components/StatisticsSection';
-import { ResourcesSection } from './components/ResourcesSection';
-import { FinalCtaSection } from './components/FinalCtaSection';
 import { Footer } from './components/Footer';
 import { LazySection } from './components/LazySection';
-import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal';
 import { AmbientBackdrop } from './components/AmbientBackdrop';
+import { usePerformanceMode } from './utils/PerformanceContext';
 
+const UnderstandSection = lazy(() =>
+  import('./components/UnderstandSection').then((m) => ({
+    default: m.UnderstandSection
+  }))
+);
+const ImpactSection = lazy(() =>
+  import('./components/ImpactSection').then((m) => ({
+    default: m.ImpactSection
+  }))
+);
+const WarningSignsSection = lazy(() =>
+  import('./components/WarningSignsSection').then((m) => ({
+    default: m.WarningSignsSection
+  }))
+);
+const ActionGuideSection = lazy(() =>
+  import('./components/ActionGuideSection').then((m) => ({
+    default: m.ActionGuideSection
+  }))
+);
 const ScenarioSimulator = lazy(() =>
   import('./components/ScenarioSimulator').then((m) => ({
     default: m.ScenarioSimulator
@@ -24,6 +35,11 @@ const ScenarioSimulator = lazy(() =>
 const AwarenessQuiz = lazy(() =>
   import('./components/AwarenessQuiz').then((m) => ({
     default: m.AwarenessQuiz
+  }))
+);
+const DigitalCitizenSection = lazy(() =>
+  import('./components/DigitalCitizenSection').then((m) => ({
+    default: m.DigitalCitizenSection
   }))
 );
 const SafetyToolkitSection = lazy(() =>
@@ -36,8 +52,37 @@ const DigitalPledgeSection = lazy(() =>
     default: m.DigitalPledgeSection
   }))
 );
+const MythsFactsSection = lazy(() =>
+  import('./components/MythsFactsSection').then((m) => ({
+    default: m.MythsFactsSection
+  }))
+);
+const StatisticsSection = lazy(() =>
+  import('./components/StatisticsSection').then((m) => ({
+    default: m.StatisticsSection
+  }))
+);
+const ResourcesSection = lazy(() =>
+  import('./components/ResourcesSection').then((m) => ({
+    default: m.ResourcesSection
+  }))
+);
+const FinalCtaSection = lazy(() =>
+  import('./components/FinalCtaSection').then((m) => ({
+    default: m.FinalCtaSection
+  }))
+);
+const KeyboardShortcutsModal = lazy(() =>
+  import('./components/KeyboardShortcutsModal').then((m) => ({
+    default: m.KeyboardShortcutsModal
+  }))
+);
 
-import { JOURNEY_SECTIONS, resolveActiveSectionId } from './utils/journeyProgress';
+import {
+  JOURNEY_SECTIONS,
+  SectionOffset,
+  resolveActiveSectionId
+} from './utils/journeyProgress';
 import { collectSectionsToReveal } from './utils/scrollReveal';
 import {
   isEditableElement,
@@ -59,6 +104,7 @@ import {
 import { PledgeCertificateSummary } from './utils/share';
 
 export default function App() {
+  const { budgets } = usePerformanceMode();
   const [activeSection, setActiveSection] = useState('hero');
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [arrowSectionMode, setArrowSectionMode] = useState(false);
@@ -74,6 +120,7 @@ export default function App() {
   const mainRef = useRef<HTMLElement | null>(null);
   const hudTimerRef = useRef<number | null>(null);
   const scrollAnimRef = useRef<number | null>(null);
+  const sectionOffsetsRef = useRef<SectionOffset[]>([]);
   const programmaticNavRef = useRef<{ active: boolean; targetY: number }>({
     active: false,
     targetY: 0
@@ -102,7 +149,11 @@ export default function App() {
       sectionId: string,
       options: { focusSection?: boolean; announce?: boolean } = {}
     ) => {
-      const el = document.getElementById(sectionId);
+      window.dispatchEvent(new CustomEvent('cc:load-section', { detail: sectionId }));
+
+      const el =
+        document.getElementById(sectionId) ||
+        (sectionId === 'cyber-helplines' ? document.getElementById('resources') : null);
       if (!el) return;
 
       cancelSmoothScroll();
@@ -164,7 +215,9 @@ export default function App() {
         const progress = Math.min(1, elapsed / durationMs);
         const eased = easeOutQuintic(progress);
 
-        const liveEl = document.getElementById(sectionId);
+        const liveEl =
+          document.getElementById(sectionId) ||
+          (sectionId === 'cyber-helplines' ? document.getElementById('resources') : null);
         const currentY = window.scrollY || doc.scrollTop || 0;
         const liveMaxY = Math.max(0, doc.scrollHeight - doc.clientHeight);
         const liveTargetY = liveEl
@@ -261,9 +314,21 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, [activeSection, shortcutsOpen, arrowSectionMode, scrollTo]);
 
+  // Active section scroll spy using cached section offsets (no per-scroll reflows)
   useEffect(() => {
     let rafId: number | null = null;
+    let measureRafId: number | null = null;
     const mainEl = mainRef.current;
+
+    const measureSectionOffsets = () => {
+      const doc = document.documentElement;
+      const scrollTop = window.scrollY || doc.scrollTop || 0;
+      sectionOffsetsRef.current = JOURNEY_SECTIONS.flatMap((section) => {
+        const el = document.getElementById(section.id);
+        if (!el) return [];
+        return [{ id: section.id, top: el.getBoundingClientRect().top + scrollTop }];
+      });
+    };
 
     const updateActiveSection = () => {
       const doc = document.documentElement;
@@ -276,17 +341,15 @@ export default function App() {
         programmaticNavRef.current.active = false;
       }
 
-      const offsets = JOURNEY_SECTIONS.flatMap((section) => {
-        const el = document.getElementById(section.id);
-        if (!el) return [];
-        return [{ id: section.id, top: el.getBoundingClientRect().top + scrollTop }];
-      });
+      if (sectionOffsetsRef.current.length === 0) {
+        measureSectionOffsets();
+      }
 
       const nextActive = resolveActiveSectionId(
         scrollTop,
         doc.scrollHeight,
         doc.clientHeight,
-        offsets,
+        sectionOffsetsRef.current,
         'hero'
       );
 
@@ -301,28 +364,43 @@ export default function App() {
       });
     };
 
+    const scheduleRemeasure = () => {
+      if (measureRafId !== null) return;
+      measureRafId = window.requestAnimationFrame(() => {
+        measureRafId = null;
+        measureSectionOffsets();
+        updateActiveSection();
+      });
+    };
+
+    measureSectionOffsets();
     updateActiveSection();
     window.addEventListener('scroll', scheduleUpdate, { passive: true });
-    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleRemeasure, { passive: true });
 
     let mutationObserver: MutationObserver | null = null;
     if (mainEl && typeof MutationObserver !== 'undefined') {
-      mutationObserver = new MutationObserver(() => {
-        scheduleUpdate();
-      });
+      mutationObserver = new MutationObserver(scheduleRemeasure);
       mutationObserver.observe(mainEl, { childList: true });
+    }
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (mainEl && typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(scheduleRemeasure);
+      resizeObserver.observe(mainEl);
     }
 
     return () => {
       window.removeEventListener('scroll', scheduleUpdate);
-      window.removeEventListener('resize', scheduleUpdate);
+      window.removeEventListener('resize', scheduleRemeasure);
       mutationObserver?.disconnect();
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-      }
+      resizeObserver?.disconnect();
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      if (measureRafId !== null) window.cancelAnimationFrame(measureRafId);
     };
   }, []);
 
+  // Section reveal via IntersectionObserver (avoids per-scroll getBoundingClientRect loops)
   useEffect(() => {
     const mainEl = mainRef.current;
     if (!mainEl) return;
@@ -426,15 +504,16 @@ export default function App() {
     observer = new IntersectionObserver(
       (entries) => {
         if (programmaticNavRef.current.active) return;
-        let shouldSync = false;
         entries.forEach((entry) => {
           if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight) {
-            shouldSync = true;
+            const target = entry.target as HTMLElement;
+            if (!revealedSet.has(target)) {
+              revealedSet.add(target);
+              markRevealed(target);
+              observer?.unobserve(target);
+            }
           }
         });
-        if (shouldSync) {
-          scheduleRevealSync();
-        }
       },
       {
         rootMargin: '0px 0px 90px 0px',
@@ -452,14 +531,11 @@ export default function App() {
       mutationObserver.observe(mainEl, { childList: true });
     }
 
-    window.addEventListener('scroll', scheduleRevealSync, { passive: true });
-
     return () => {
       revealSyncRef.current = null;
       revealTargetRef.current = null;
       observer?.disconnect();
       mutationObserver?.disconnect();
-      window.removeEventListener('scroll', scheduleRevealSync);
       if (syncRafId !== null) {
         window.cancelAnimationFrame(syncRafId);
       }
@@ -467,7 +543,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#080D1B] text-[#F4F7FF] flex flex-col font-sans selection:bg-[#53D8FF]/20 selection:text-[#53D8FF]">
+    <div className="min-h-screen overflow-x-clip bg-[#080D1B] text-[#F4F7FF] flex flex-col font-sans selection:bg-[#53D8FF]/20 selection:text-[#53D8FF]">
       {/* Accessible Skip Links for Tab-Only Navigation */}
       <div className="no-print">
         <a
@@ -512,7 +588,7 @@ export default function App() {
       </div>
 
       <AmbientBackdrop />
-      <CustomCursor />
+      {budgets.enableCustomCursor && <CustomCursor />}
 
       {/* Sticky Navigation Bar */}
       <Navbar
@@ -530,16 +606,24 @@ export default function App() {
         />
 
         {/* Section 3: Understand Cyberbullying */}
-        <UnderstandSection />
+        <LazySection id="understand" variant="cards" bgOverride="bg-[#080D1B]/94">
+          <UnderstandSection />
+        </LazySection>
 
         {/* Section 4: The Impact of Cyberbullying */}
-        <ImpactSection />
+        <LazySection id="impact" variant="cards" bgOverride="bg-[#0A1021]/92">
+          <ImpactSection />
+        </LazySection>
 
         {/* Section 5: Warning Signs */}
-        <WarningSignsSection />
+        <LazySection id="warning-signs" variant="cards" bgOverride="bg-[#080D1B]/94">
+          <WarningSignsSection />
+        </LazySection>
 
         {/* Section 6: Action Guide (5-Step Protocol & Upstander Guide) */}
-        <ActionGuideSection />
+        <LazySection id="action-guide" variant="cards" bgOverride="bg-[#0A1021]/92">
+          <ActionGuideSection />
+        </LazySection>
 
         {/* Section 7: Standout Interactive Scenario Simulator */}
         <LazySection id="simulator" variant="simulator">
@@ -552,7 +636,9 @@ export default function App() {
         </LazySection>
 
         {/* Section 9: Become a Digital Citizen & Habit Checklist */}
-        <DigitalCitizenSection />
+        <LazySection id="citizenship" variant="cards" bgOverride="bg-[#080D1B]/94">
+          <DigitalCitizenSection />
+        </LazySection>
 
         {/* Section 10: Social Media Safety Toolkit & Privacy Audit */}
         <LazySection id="toolkit" variant="cards" bgOverride="bg-[#0A1021]/92">
@@ -565,20 +651,28 @@ export default function App() {
         </LazySection>
 
         {/* Section 12: Myths vs Facts */}
-        <MythsFactsSection />
+        <LazySection id="myths" variant="cards" bgOverride="bg-[#0A1021]/92">
+          <MythsFactsSection />
+        </LazySection>
 
         {/* Section 13: Educational Statistics & Awareness */}
-        <StatisticsSection />
+        <LazySection id="statistics" variant="cards" bgOverride="bg-[#080D1B]/94">
+          <StatisticsSection />
+        </LazySection>
 
         {/* Section 14: Resources & Getting Help */}
-        <ResourcesSection />
+        <LazySection id="resources" variant="cards" bgOverride="bg-[#0A1021]/92">
+          <ResourcesSection />
+        </LazySection>
 
         {/* Section 15: Final Call to Action */}
-        <FinalCtaSection
-          onTakePledge={() => scrollTo('pledge')}
-          onRetestQuiz={() => scrollTo('quiz')}
-          onBackToTop={() => scrollTo('hero')}
-        />
+        <LazySection id="final-cta" variant="cards" bgOverride="bg-[#080D1B]/94">
+          <FinalCtaSection
+            onTakePledge={() => scrollTo('pledge')}
+            onRetestQuiz={() => scrollTo('quiz')}
+            onBackToTop={() => scrollTo('hero')}
+          />
+        </LazySection>
       </main>
 
       {/* Transient Keyboard Section Jump Feedback HUD */}
@@ -586,7 +680,9 @@ export default function App() {
         <div
           data-testid="keyboard-nav-hud"
           aria-hidden="true"
-          className="fixed bottom-5 left-5 z-40 pointer-events-none flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[#0C1427]/95 border border-[#53D8FF]/40 shadow-2xl shadow-black/60 backdrop-blur-md text-xs font-mono no-print animate-in fade-in-50"
+          className={`fixed bottom-5 left-5 z-40 pointer-events-none flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[#0C1427]/95 border border-[#53D8FF]/40 shadow-2xl shadow-black/60 ${
+            budgets.enableBackdropBlur ? 'backdrop-blur-md' : ''
+          } text-xs font-mono no-print animate-in fade-in-50`}
         >
           <span className="text-[#53D8FF] font-bold tabular-nums">
             {String(navHud.step).padStart(2, '0')} / {navHud.total}
@@ -600,17 +696,21 @@ export default function App() {
         </div>
       )}
 
-      {/* Keyboard Shortcuts & Interactive Section Navigator Dialog */}
-      <KeyboardShortcutsModal
-        isOpen={shortcutsOpen}
-        activeSection={activeSection}
-        arrowSectionMode={arrowSectionMode}
-        onToggleArrowSectionMode={() => setArrowSectionMode((prev) => !prev)}
-        onSelectSection={(sectionId) =>
-          scrollTo(sectionId, { focusSection: true, announce: true })
-        }
-        onClose={() => setShortcutsOpen(false)}
-      />
+      {/* Keyboard Shortcuts & Interactive Section Navigator Dialog (lazy-loaded when opened) */}
+      {shortcutsOpen && (
+        <Suspense fallback={null}>
+          <KeyboardShortcutsModal
+            isOpen={shortcutsOpen}
+            activeSection={activeSection}
+            arrowSectionMode={arrowSectionMode}
+            onToggleArrowSectionMode={() => setArrowSectionMode((prev) => !prev)}
+            onSelectSection={(sectionId) =>
+              scrollTo(sectionId, { focusSection: true, announce: true })
+            }
+            onClose={() => setShortcutsOpen(false)}
+          />
+        </Suspense>
+      )}
 
       {/* Global Footer */}
       <Footer onNavigate={scrollTo} pledgeCertificate={pledgeCertificate} />

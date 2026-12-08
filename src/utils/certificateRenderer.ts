@@ -1,4 +1,5 @@
 import { CertificateTheme } from './share';
+import { deriveDynamicSignature } from './signature';
 
 export interface CertificatePalette {
   id: CertificateTheme;
@@ -281,26 +282,26 @@ export async function renderCertificatePngDataUrl(
   // 3. Top Authority Header
   ctx.textAlign = 'center';
   ctx.fillStyle = palette.accentPrimary;
-  ctx.font = '700 26px "IBM Plex Mono", monospace';
-  ctx.fillText('CLEARCLICK  ·  DIGITAL RESPECT INITIATIVE', width / 2, 182);
+  ctx.font = '700 24px "IBM Plex Mono", monospace';
+  ctx.fillText('CLEARCLICK  ·  DIGITAL RESPECT INITIATIVE', width / 2, 180);
 
   // Flanking hairlines next to sub-kicker
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(460, 173);
-  ctx.lineTo(720, 173);
-  ctx.moveTo(width - 720, 173);
-  ctx.lineTo(width - 460, 173);
+  ctx.moveTo(440, 171);
+  ctx.lineTo(700, 171);
+  ctx.moveTo(width - 700, 171);
+  ctx.lineTo(width - 440, 171);
   ctx.stroke();
 
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 68px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('CERTIFICATE OF DIGITAL RESPECT', width / 2, 268);
+  ctx.font = '800 66px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Certificate of Digital Respect', width / 2, 264);
 
   ctx.fillStyle = '#A7B3C9';
-  ctx.font = '600 22px "IBM Plex Mono", monospace';
-  ctx.fillText('OFFICIAL HONOUR & ANTI-CYBERBULLYING CREDENTIAL', width / 2, 314);
+  ctx.font = '500 21px "IBM Plex Mono", monospace';
+  ctx.fillText('OFFICIAL HONOUR & ANTI-CYBERBULLYING CREDENTIAL', width / 2, 312);
 
   // 4. Personalized Mandatory Recipient Block
   ctx.fillStyle = palette.accentSecondary;
@@ -408,19 +409,52 @@ export async function renderCertificatePngDataUrl(
     });
   });
 
-  // 6. Official Verification Footer (Signature · Seal · Credential ID)
+  // 6. Official Verification Footer (Dynamic User Signature · Seal · Board & Serial)
   const footerY = 1358;
+  const sig = deriveDynamicSignature(input.recipientName);
 
-  // Left: Authorized Signature
+  // Left: Personalized Dynamic Signatory Signature
   ctx.save();
-  ctx.strokeStyle = palette.highlight;
-  ctx.lineWidth = 3.2;
+  const sigCenterX = 445;
+  let sigFontSize = 46;
+  ctx.font = `italic 600 ${sigFontSize}px Georgia, "Times New Roman", serif`;
+  while (ctx.measureText(sig.signatureMark).width > 390 && sigFontSize > 26) {
+    sigFontSize -= 2;
+    ctx.font = `italic 600 ${sigFontSize}px Georgia, "Times New Roman", serif`;
+  }
+  ctx.translate(sigCenterX, footerY - 26);
+  ctx.rotate((sig.tiltDeg * Math.PI) / 180);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = palette.highlight;
+  ctx.fillText(sig.signatureMark, 0, 0);
+  ctx.restore();
+
+  // Calligraphic Bezier flourish beneath user's signature
+  ctx.save();
+  const fp = sig.flourishPoints;
+  const fScaleX = 1.95;
+  const fOffsetX = 230;
+  const fOffsetY = footerY - 36;
+  ctx.strokeStyle = palette.accentPrimary;
+  ctx.globalAlpha = 0.85;
+  ctx.lineWidth = 2.6;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(260, footerY - 12);
-  ctx.bezierCurveTo(300, footerY - 56, 330, footerY + 6, 365, footerY - 34);
-  ctx.bezierCurveTo(395, footerY - 64, 425, footerY - 4, 470, footerY - 24);
-  ctx.bezierCurveTo(505, footerY - 40, 540, footerY - 20, 610, footerY - 26);
+  ctx.moveTo(fOffsetX + fp.startX * fScaleX, fOffsetY + fp.startY);
+  ctx.bezierCurveTo(
+    fOffsetX + fp.cp1x * fScaleX,
+    fOffsetY + fp.cp1y,
+    fOffsetX + fp.cp2x * fScaleX,
+    fOffsetY + fp.cp2y,
+    fOffsetX + fp.midX * fScaleX,
+    fOffsetY + fp.midY
+  );
+  ctx.quadraticCurveTo(
+    fOffsetX + fp.tailCp1x * fScaleX,
+    fOffsetY + fp.tailCp1y,
+    fOffsetX + fp.endX * fScaleX,
+    fOffsetY + fp.endY
+  );
   ctx.stroke();
   ctx.restore();
 
@@ -434,16 +468,29 @@ export async function renderCertificatePngDataUrl(
   ctx.textAlign = 'center';
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '700 21px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('ClearClick Safety & Respect Board', 445, footerY + 46);
+  ctx.fillText(sig.signedName, 445, footerY + 46);
   ctx.fillStyle = '#A7B3C9';
-  ctx.font = '500 18px "IBM Plex Mono", monospace';
-  ctx.fillText(`Issued on ${input.confirmedDateLabel}`, 445, footerY + 78);
+  ctx.font = '500 17px "IBM Plex Mono", monospace';
+  ctx.fillText('Digital Citizen Signatory', 445, footerY + 78);
 
   // Center: Authentic Multi-Ring Scalloped Verification Seal
   const yearNum = input.certificateId.split('-')[1] || '2026';
   drawVerificationSeal(ctx, width / 2, footerY + 12, yearNum, palette);
 
-  // Right: Credential Serial & Registry
+  // Right: ClearClick Board Countersignature & Credential Serial
+  ctx.save();
+  ctx.strokeStyle = palette.highlight;
+  ctx.lineWidth = 2.8;
+  ctx.lineCap = 'round';
+  const rx = width - 640;
+  ctx.beginPath();
+  ctx.moveTo(rx + 40, footerY - 14);
+  ctx.bezierCurveTo(rx + 80, footerY - 52, rx + 110, footerY + 4, rx + 145, footerY - 32);
+  ctx.bezierCurveTo(rx + 175, footerY - 60, rx + 205, footerY - 8, rx + 250, footerY - 24);
+  ctx.bezierCurveTo(rx + 285, footerY - 36, rx + 320, footerY - 18, rx + 370, footerY - 24);
+  ctx.stroke();
+  ctx.restore();
+
   ctx.strokeStyle = '#2B3B60';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -452,16 +499,12 @@ export async function renderCertificatePngDataUrl(
   ctx.stroke();
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = palette.accentPrimary;
-  ctx.font = '700 24px "IBM Plex Mono", monospace';
-  ctx.fillText(input.certificateId, width - 445, footerY - 10);
-
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '700 21px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('Official Verified Credential', width - 445, footerY + 46);
-  ctx.fillStyle = '#A7B3C9';
-  ctx.font = '500 18px "IBM Plex Mono", monospace';
-  ctx.fillText('Think Before You Type Initiative', width - 445, footerY + 78);
+  ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('ClearClick Safety & Respect Board', width - 445, footerY + 46);
+  ctx.fillStyle = palette.accentPrimary;
+  ctx.font = '700 18px "IBM Plex Mono", monospace';
+  ctx.fillText(`${input.certificateId} · ${input.confirmedDateLabel}`, width - 445, footerY + 78);
 
   return canvas.toDataURL('image/png');
 }

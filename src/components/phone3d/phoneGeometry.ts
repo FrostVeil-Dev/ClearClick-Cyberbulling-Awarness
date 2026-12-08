@@ -57,18 +57,18 @@ function createShieldShape(scale = 1): THREE.Shape {
   return s;
 }
 
-function createBrushedMetalTexture(): THREE.CanvasTexture {
+function createBrushedMetalTexture(size = 128): THREE.CanvasTexture {
   const c = document.createElement('canvas');
-  c.width = 256;
-  c.height = 256;
+  c.width = size;
+  c.height = size;
   const ctx = c.getContext('2d');
   if (ctx) {
     ctx.fillStyle = '#808080';
-    ctx.fillRect(0, 0, 256, 256);
-    for (let y = 0; y < 256; y += 2) {
+    ctx.fillRect(0, 0, size, size);
+    for (let y = 0; y < size; y += 2) {
       const shade = 115 + Math.floor(Math.sin(y * 0.45) * 18 + (y % 5) * 4);
       ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
-      ctx.fillRect(0, y, 256, 1);
+      ctx.fillRect(0, y, size, 1);
     }
   }
   const tex = new THREE.CanvasTexture(c);
@@ -78,12 +78,15 @@ function createBrushedMetalTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-function createCircuitBoardTexture(): THREE.CanvasTexture {
+function createCircuitBoardTexture(scale = 1): THREE.CanvasTexture {
+  const w = Math.max(256, Math.round(512 * scale));
+  const h = Math.max(512, Math.round(1024 * scale));
   const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 1024;
+  c.width = w;
+  c.height = h;
   const ctx = c.getContext('2d');
   if (ctx) {
+    ctx.scale(w / 512, h / 1024);
     ctx.fillStyle = '#07131D';
     ctx.fillRect(0, 0, 512, 1024);
 
@@ -134,18 +137,19 @@ function createCircuitBoardTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-function createSoftShadowTexture(): THREE.CanvasTexture {
+function createSoftShadowTexture(size = 128): THREE.CanvasTexture {
   const c = document.createElement('canvas');
-  c.width = 256;
-  c.height = 256;
+  c.width = size;
+  c.height = size;
   const ctx = c.getContext('2d');
   if (ctx) {
-    const grad = ctx.createRadialGradient(128, 128, 6, 128, 128, 126);
+    const half = size / 2;
+    const grad = ctx.createRadialGradient(half, half, 4, half, half, half - 2);
     grad.addColorStop(0, 'rgba(83, 216, 255, 0.26)');
     grad.addColorStop(0.4, 'rgba(8, 13, 27, 0.58)');
     grad.addColorStop(1, 'rgba(8, 13, 27, 0)');
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillRect(0, 0, size, size);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -188,11 +192,29 @@ export interface BuiltPhoneRig {
   dispose: () => void;
 }
 
+export interface PhoneBuildOptions {
+  geoQuality?: 'high' | 'medium' | 'low';
+  particleCount?: number;
+  pcbTexScale?: number;
+  enableShadows?: boolean;
+}
+
 export function buildPhoneModel(
   screenTexture: THREE.CanvasTexture,
   isSoftwareGl: boolean,
-  initialFinish: ChassisFinish
+  initialFinish: ChassisFinish,
+  options: PhoneBuildOptions = {}
 ): BuiltPhoneRig {
+  const geoQuality = options.geoQuality ?? 'high';
+  const isHighGeo = geoQuality === 'high';
+  const curveSegs = isHighGeo ? 14 : 9;
+  const bevelSegs = isHighGeo ? 2 : 1;
+  const ringSegs = isHighGeo ? 56 : 34;
+  const lensSegs = isHighGeo ? 18 : 12;
+  const castShadows = (options.enableShadows ?? !isSoftwareGl) && !isSoftwareGl;
+  const particleCount = Math.max(0, options.particleCount ?? (isHighGeo ? 44 : 20));
+  const pcbTexScale = options.pcbTexScale ?? (isHighGeo ? 1 : 0.5);
+
   const disposables: { dispose: () => void }[] = [];
   const track = <T extends { dispose: () => void }>(item: T): T => {
     disposables.push(item);
@@ -204,10 +226,10 @@ export function buildPhoneModel(
   const phoneH = 4.86;
   const phoneR = 0.36;
 
-  // Shared procedural textures
-  const brushedMap = track(createBrushedMetalTexture());
-  const pcbTex = track(createCircuitBoardTexture());
-  const shadowTex = track(createSoftShadowTexture());
+  // Shared procedural textures (sized per performance tier)
+  const brushedMap = track(createBrushedMetalTexture(isHighGeo ? 128 : 64));
+  const pcbTex = track(createCircuitBoardTexture(pcbTexScale));
+  const shadowTex = track(createSoftShadowTexture(isHighGeo ? 128 : 64));
 
   // Materials calibrated for PBR Studio Lighting
   const rimMat = track(
@@ -215,11 +237,11 @@ export function buildPhoneModel(
       color: initialFinish.rimColor,
       metalness: initialFinish.metalness,
       roughness: initialFinish.roughness,
-      anisotropy: 0.85,
+      anisotropy: isHighGeo ? 0.65 : 0,
       anisotropyRotation: Math.PI / 2,
       bumpMap: brushedMap,
       bumpScale: 0.004,
-      clearcoat: 0.3,
+      clearcoat: isHighGeo ? 0.3 : 0,
       clearcoatRoughness: 0.25,
     })
   );
@@ -237,7 +259,7 @@ export function buildPhoneModel(
       color: initialFinish.backGlassColor,
       metalness: 0.12,
       roughness: 0.62,
-      clearcoat: 0.55,
+      clearcoat: isHighGeo ? 0.55 : 0,
       clearcoatRoughness: 0.28,
     })
   );
@@ -247,7 +269,7 @@ export function buildPhoneModel(
       color: 0x16223c,
       metalness: 0.45,
       roughness: 0.28,
-      clearcoat: 0.85,
+      clearcoat: isHighGeo ? 0.85 : 0,
       clearcoatRoughness: 0.12,
     })
   );
@@ -265,7 +287,7 @@ export function buildPhoneModel(
       color: 0x0b1f3a,
       metalness: 0.15,
       roughness: 0.04,
-      clearcoat: 1.0,
+      clearcoat: isHighGeo ? 1.0 : 0.4,
       clearcoatRoughness: 0.03,
       ior: 1.77,
     })
@@ -302,14 +324,14 @@ export function buildPhoneModel(
       bevelEnabled: true,
       bevelThickness: 0.015,
       bevelSize: 0.015,
-      bevelSegments: 3,
-      curveSegments: 20,
+      bevelSegments: bevelSegs,
+      curveSegments: curveSegs,
     })
   );
   const backPlate = new THREE.Mesh(backGeo, backMat);
   backPlate.position.z = -0.13;
-  backPlate.castShadow = !isSoftwareGl;
-  backPlate.receiveShadow = !isSoftwareGl;
+  backPlate.castShadow = castShadows;
+  backPlate.receiveShadow = castShadows;
   backLayer.add(backPlate);
 
   // Contoured Camera Plateau
@@ -320,8 +342,8 @@ export function buildPhoneModel(
       bevelEnabled: true,
       bevelThickness: 0.02,
       bevelSize: 0.02,
-      bevelSegments: 3,
-      curveSegments: 16,
+      bevelSegments: bevelSegs,
+      curveSegments: Math.max(8, curveSegs - 2),
     })
   );
   const camIsland = new THREE.Mesh(islandGeo, camIslandMat);
@@ -329,10 +351,10 @@ export function buildPhoneModel(
   backLayer.add(camIsland);
 
   // Triple Optical Lens Assemblies
-  const bezelGeo = track(new THREE.CylinderGeometry(0.18, 0.18, 0.06, 24));
-  const innerBarrelGeo = track(new THREE.CylinderGeometry(0.145, 0.145, 0.07, 24));
-  const lensGlassGeo = track(new THREE.SphereGeometry(0.125, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.45));
-  const innerRingGeo = track(new THREE.TorusGeometry(0.165, 0.014, 10, 28));
+  const bezelGeo = track(new THREE.CylinderGeometry(0.18, 0.18, 0.06, lensSegs));
+  const innerBarrelGeo = track(new THREE.CylinderGeometry(0.145, 0.145, 0.07, lensSegs));
+  const lensGlassGeo = track(new THREE.SphereGeometry(0.125, lensSegs, 10, 0, Math.PI * 2, 0, Math.PI * 0.45));
+  const innerRingGeo = track(new THREE.TorusGeometry(0.165, 0.014, 8, lensSegs));
 
   const lensCoords: [number, number][] = [
     [-0.72, 1.9],
@@ -375,20 +397,20 @@ export function buildPhoneModel(
       metalness: 0.1,
     })
   );
-  const flashGeo = track(new THREE.CylinderGeometry(0.065, 0.065, 0.03, 16));
+  const flashGeo = track(new THREE.CylinderGeometry(0.065, 0.065, 0.03, 12));
   const flashMesh = new THREE.Mesh(flashGeo, flashMat);
   flashMesh.rotation.x = Math.PI / 2;
   flashMesh.position.set(-0.28, 1.96, -0.21);
   backLayer.add(flashMesh);
 
-  const lidarGeo = track(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 16));
+  const lidarGeo = track(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 12));
   const lidarMesh = new THREE.Mesh(lidarGeo, darkBarrelMat);
   lidarMesh.rotation.x = Math.PI / 2;
   lidarMesh.position.set(-0.28, 1.34, -0.21);
   backLayer.add(lidarMesh);
 
   // Rear ClearClick metallic badge
-  const rearBadgeGeo = track(new THREE.TorusGeometry(0.22, 0.022, 12, 32));
+  const rearBadgeGeo = track(new THREE.TorusGeometry(0.22, 0.022, 8, Math.max(16, lensSegs)));
   const rearBadge = new THREE.Mesh(rearBadgeGeo, accentRingMat);
   rearBadge.position.set(0, -0.1, -0.152);
   backLayer.add(rearBadge);
@@ -406,14 +428,14 @@ export function buildPhoneModel(
       bevelEnabled: true,
       bevelThickness: 0.025,
       bevelSize: 0.022,
-      bevelSegments: 4,
-      curveSegments: 24,
+      bevelSegments: bevelSegs,
+      curveSegments: curveSegs,
     })
   );
   const titaniumFrame = new THREE.Mesh(frameGeo, rimMat);
   titaniumFrame.position.z = -0.1;
-  titaniumFrame.castShadow = !isSoftwareGl;
-  titaniumFrame.receiveShadow = !isSoftwareGl;
+  titaniumFrame.castShadow = castShadows;
+  titaniumFrame.receiveShadow = castShadows;
   chassisLayer.add(titaniumFrame);
 
   // Internal midframe spine plate
@@ -422,7 +444,7 @@ export function buildPhoneModel(
     new THREE.ExtrudeGeometry(spineShape, {
       depth: 0.035,
       bevelEnabled: false,
-      curveSegments: 16,
+      curveSegments: Math.max(8, curveSegs - 2),
     })
   );
   const spineMesh = new THREE.Mesh(spineGeo, bodyMat);
@@ -487,7 +509,7 @@ export function buildPhoneModel(
     new THREE.ExtrudeGeometry(pcbShape, {
       depth: 0.025,
       bevelEnabled: false,
-      curveSegments: 16,
+      curveSegments: Math.max(8, curveSegs - 2),
     })
   );
   const pcbMat = track(
@@ -506,7 +528,7 @@ export function buildPhoneModel(
   coreLayer.add(pcbPlate);
 
   // Inductive SafeNet Defence Coil
-  const coreCoilGeo = track(new THREE.TorusGeometry(0.56, 0.035, 14, 48));
+  const coreCoilGeo = track(new THREE.TorusGeometry(0.56, 0.035, 10, Math.max(24, ringSegs - 12)));
   const shieldGlowMat = track(
     new THREE.MeshStandardMaterial({
       color: 0x53d8ff,
@@ -527,7 +549,8 @@ export function buildPhoneModel(
       bevelEnabled: true,
       bevelThickness: 0.015,
       bevelSize: 0.015,
-      bevelSegments: 3,
+      bevelSegments: bevelSegs,
+      curveSegments: Math.max(8, curveSegs - 2),
     })
   );
   const coreEmblem = new THREE.Mesh(shieldGeo, shieldGlowMat);
@@ -545,7 +568,7 @@ export function buildPhoneModel(
     new THREE.ExtrudeGeometry(bezelPlateShape, {
       depth: 0.018,
       bevelEnabled: false,
-      curveSegments: 20,
+      curveSegments: curveSegs,
     })
   );
   const bezelPlate = new THREE.Mesh(bezelPlateGeo, darkBarrelMat);
@@ -566,45 +589,10 @@ export function buildPhoneModel(
   screenMesh.position.z = 0.112;
   screenLayer.add(screenMesh);
 
-  // ---------------------------------------------------------------------------
-  // LAYER 5: Optical Ceramic Cover Glass Shield
-  // ---------------------------------------------------------------------------
+  // Preserved lightweight layer group (removed hidden transmission mesh to eliminate wasted shader/geometry cost)
   const glassLayer = new THREE.Group();
-  root.add(glassLayer);
-
-  const glassShape = createRoundedRectShape(phoneW - 0.08, phoneH - 0.08, phoneR - 0.03);
-  const glassGeo = track(
-    new THREE.ExtrudeGeometry(glassShape, {
-      depth: 0.014,
-      bevelEnabled: true,
-      bevelThickness: 0.008,
-      bevelSize: 0.008,
-      bevelSegments: 2,
-      curveSegments: 20,
-    })
-  );
-  const coverGlassMat = track(
-    new THREE.MeshPhysicalMaterial({
-      color: 0xe6f4ff,
-      metalness: 0.0,
-      roughness: 0.04,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.03,
-      ior: 1.52,
-      thickness: 0.3,
-      transmission: isSoftwareGl ? 0 : 0.88,
-      transparent: true,
-      opacity: isSoftwareGl ? 0.1 : 0.92,
-      depthWrite: false,
-    })
-  );
-  const coverGlass = new THREE.Mesh(glassGeo, coverGlassMat);
-  coverGlass.position.z = 0.128;
-  coverGlass.renderOrder = 10;
-  glassLayer.add(coverGlass);
-  
-  // Hide unwanted front translucent glass
   glassLayer.visible = false;
+  root.add(glassLayer);
 
   // ---------------------------------------------------------------------------
   // SafeNet Holographic Rings + Energy Pulse + Ambient Orbital Particles
@@ -617,7 +605,7 @@ export function buildPhoneModel(
       depthWrite: false,
     })
   );
-  const ringGeo1 = track(new THREE.TorusGeometry(2.65, 0.012, 10, 96));
+  const ringGeo1 = track(new THREE.TorusGeometry(2.65, 0.012, 8, ringSegs));
   const ringOuter = new THREE.Mesh(ringGeo1, ringMat1);
   ringOuter.rotation.x = Math.PI * 0.38;
   ringOuter.rotation.y = Math.PI * 0.14;
@@ -631,7 +619,7 @@ export function buildPhoneModel(
       depthWrite: false,
     })
   );
-  const ringGeo2 = track(new THREE.TorusGeometry(2.2, 0.01, 10, 84));
+  const ringGeo2 = track(new THREE.TorusGeometry(2.2, 0.01, 8, Math.max(28, ringSegs - 8)));
   const ringInner = new THREE.Mesh(ringGeo2, ringMat2);
   ringInner.rotation.x = -Math.PI * 0.32;
   ringInner.rotation.y = -Math.PI * 0.22;
@@ -646,13 +634,12 @@ export function buildPhoneModel(
       depthWrite: false,
     })
   );
-  const pulseWaveGeo = track(new THREE.RingGeometry(1.4, 1.56, 64));
+  const pulseWaveGeo = track(new THREE.RingGeometry(1.4, 1.56, Math.max(24, ringSegs - 12)));
   const pulseWave = new THREE.Mesh(pulseWaveGeo, pulseWaveMat);
   pulseWave.rotation.x = Math.PI / 2;
   root.add(pulseWave);
 
-  // Orbiting cyber particles
-  const particleCount = 64;
+  // Orbiting cyber particles (count scaled by performance tier)
   const particleGeo = track(new THREE.BufferGeometry());
   const pPos = new Float32Array(particleCount * 3);
   const pCol = new Float32Array(particleCount * 3);
@@ -661,7 +648,7 @@ export function buildPhoneModel(
   const baseY = new Float32Array(particleCount);
 
   for (let i = 0; i < particleCount; i++) {
-    const angle = (i / particleCount) * Math.PI * 2 + (i % 3) * 0.25;
+    const angle = (i / Math.max(1, particleCount)) * Math.PI * 2 + (i % 3) * 0.25;
     const radius = 2.1 + (i % 7) * 0.28;
     const y = ((i % 9) - 4) * 0.56;
     baseAngles[i] = angle;
@@ -690,10 +677,11 @@ export function buildPhoneModel(
     })
   );
   const particles = new THREE.Points(particleGeo, particleMat);
+  particles.visible = particleCount > 0;
   root.add(particles);
 
   // Grounded Studio Contact Shadow Disc
-  const shadowGeo = track(new THREE.CircleGeometry(2.3, 48));
+  const shadowGeo = track(new THREE.CircleGeometry(2.3, isHighGeo ? 32 : 20));
   const shadowMat = track(
     new THREE.MeshBasicMaterial({
       map: shadowTex,

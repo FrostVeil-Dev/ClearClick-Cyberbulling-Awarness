@@ -157,7 +157,14 @@ export const ImpactSection: React.FC = () => {
           tilt={false}
           className="bg-[#0B1224]/96 border border-[#1E2C4A]/85 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-2xl shadow-black/50 relative overflow-hidden"
         >
-          <div className="absolute top-0 right-0 w-80 h-80 bg-[#53D8FF]/[0.03] rounded-full blur-3xl pointer-events-none" />
+          <div
+            aria-hidden="true"
+            className="absolute -top-12 -right-12 w-96 h-96 rounded-full pointer-events-none"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(83, 216, 255, 0.06) 0%, transparent 70%)'
+            }}
+          />
 
           <div className="mb-8">
             <div className="flex flex-wrap items-center justify-between gap-4 mb-3">

@@ -102,7 +102,14 @@ export const ActionGuideSection: React.FC = () => {
             tilt={false}
             className="lg:col-span-7 bg-[#0D1528]/95 border border-[#1E2C4A]/85 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xl shadow-black/45 relative overflow-hidden"
           >
-            <div className="absolute top-0 right-0 w-64 h-64 bg-[#53D8FF]/[0.03] rounded-full blur-3xl pointer-events-none" />
+            <div
+              aria-hidden="true"
+              className="absolute -top-10 -right-10 w-80 h-80 rounded-full pointer-events-none"
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(83, 216, 255, 0.06) 0%, transparent 70%)'
+              }}
+            />
 
             <div key={currentStep.stepNumber} className="cc-panel-swap">
               <div className="flex items-center gap-2 mb-3 text-xs font-mono font-bold text-[#53D8FF] uppercase">

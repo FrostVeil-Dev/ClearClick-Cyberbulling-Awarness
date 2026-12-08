@@ -10,8 +10,10 @@ export function drawPhoneScreen(
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  const w = canvas.width;
-  const h = canvas.height;
+  const rawW = canvas.width;
+  const rawH = canvas.height;
+  const w = 768;
+  const h = 1536;
   const scenario = PHONE_SCENARIOS[scenarioIdx] ?? PHONE_SCENARIOS[0];
 
   const activeData =
@@ -21,7 +23,9 @@ export function drawPhoneScreen(
       ? scenario.escalated
       : scenario.hurtful;
 
-  ctx.clearRect(0, 0, w, h);
+  ctx.save();
+  ctx.clearRect(0, 0, rawW, rawH);
+  ctx.scale(rawW / w, rawH / h);
 
   // 1. Deep Atmospheric OLED Background Gradient
   const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
@@ -61,10 +65,10 @@ export function drawPhoneScreen(
   ctx.fillStyle = radial;
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle circuit dot pattern
+  // Subtle circuit dot pattern (widened pitch to cut per-frame fillRect overhead)
   ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
-  for (let gx = 48; gx < w - 32; gx += 48) {
-    for (let gy = 140; gy < h - 100; gy += 48) {
+  for (let gx = 48; gx < w - 32; gx += 64) {
+    for (let gy = 140; gy < h - 100; gy += 64) {
       ctx.fillRect(gx, gy, 2, 2);
     }
   }
@@ -284,4 +288,5 @@ export function drawPhoneScreen(
   ctx.beginPath();
   ctx.roundRect(w / 2 - 120, h - 42, 240, 8, 4);
   ctx.fill();
+  ctx.restore();
 }

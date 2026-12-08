@@ -1,11 +1,13 @@
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { SectionSkeleton } from './Skeleton';
 import { SkeletonVariant, shouldShowSkeleton } from '../utils/skeleton';
+import { usePerformanceMode } from '../utils/PerformanceContext';
 
 interface LazySectionProps {
   id: string;
   variant: SkeletonVariant;
   bgOverride?: string;
+  rootMargin?: string;
   children: React.ReactNode;
 }
 
@@ -18,20 +20,28 @@ function hasForceSkeletonParam(): boolean {
   }
 }
 
+function matchesInitialHash(id: string): boolean {
+  if (typeof window === 'undefined') return false;
+  const hash = window.location.hash.replace(/^#/, '');
+  if (!hash) return false;
+  if (hash === id) return true;
+  if (id === 'resources' && hash === 'cyber-helplines') return true;
+  return false;
+}
+
 export const LazySection: React.FC<LazySectionProps> = ({
   id,
   variant,
   bgOverride,
+  rootMargin = '700px 0px',
   children
 }) => {
+  const { budgets } = usePerformanceMode();
   const forceLoading = hasForceSkeletonParam();
-  const prefersReducedMotion =
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sectionRef = useRef<HTMLElement | null>(null);
 
   const [isInitialized, setIsInitialized] = useState<boolean>(
-    () => !forceLoading && prefersReducedMotion
+    () => !forceLoading && matchesInitialHash(id)
   );
 
   useEffect(() => {
@@ -40,23 +50,75 @@ export const LazySection: React.FC<LazySectionProps> = ({
       return;
     }
 
-    if (prefersReducedMotion) {
+    if (isInitialized) return;
+
+    const triggerLoad = () => {
       setIsInitialized(true);
-      return;
+    };
+
+    const handleLoadEvent = (event: Event) => {
+      const detail = (event as CustomEvent<string>).detail;
+      if (detail === id || detail === 'all' || (id === 'resources' && detail === 'cyber-helplines')) {
+        triggerLoad();
+      }
+    };
+
+    window.addEventListener('cc:load-section', handleLoadEvent);
+
+    let observer: IntersectionObserver | null = null;
+    const targetEl = sectionRef.current || document.getElementById(id);
+
+    if (typeof IntersectionObserver !== 'undefined' && targetEl) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            triggerLoad();
+            observer?.disconnect();
+          }
+        },
+        { rootMargin, threshold: 0 }
+      );
+      observer.observe(targetEl);
+    } else {
+      triggerLoad();
     }
 
-    const timerId = window.setTimeout(() => {
-      setIsInitialized(true);
-    }, 260);
+    let idleId: number | null = null;
+    let idleTimeoutId: number | null = null;
+
+    if (budgets.prefetchSectionsOnIdle) {
+      const win = window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      };
+      if (typeof win.requestIdleCallback === 'function') {
+        idleId = win.requestIdleCallback(triggerLoad, { timeout: 2200 });
+      } else {
+        idleTimeoutId = window.setTimeout(triggerLoad, 1400);
+      }
+    }
 
     return () => {
-      window.clearTimeout(timerId);
+      window.removeEventListener('cc:load-section', handleLoadEvent);
+      observer?.disconnect();
+      if (idleId !== null) {
+        const win = window as Window & { cancelIdleCallback?: (id: number) => void };
+        win.cancelIdleCallback?.(idleId);
+      }
+      if (idleTimeoutId !== null) {
+        window.clearTimeout(idleTimeoutId);
+      }
     };
-  }, [forceLoading, prefersReducedMotion]);
+  }, [id, rootMargin, forceLoading, isInitialized, budgets.prefetchSectionsOnIdle]);
 
   const showSkeleton = shouldShowSkeleton({ isInitialized, forceLoading });
   const fallback = (
-    <SectionSkeleton id={id} variant={variant} bgOverride={bgOverride} />
+    <SectionSkeleton
+      containerRef={sectionRef}
+      id={id}
+      variant={variant}
+      bgOverride={bgOverride}
+    />
   );
 
   if (showSkeleton) {

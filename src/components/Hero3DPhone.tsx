@@ -12,11 +12,12 @@ import {
   MessageSquare,
   RefreshCw,
   RotateCcw,
-  Shield,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import { playSound } from '../utils/audio';
+import { usePerformanceMode } from '../utils/PerformanceContext';
+import { Phone2DFallback } from './Phone2DFallback';
 import {
   CHASSIS_FINISHES,
   DEFAULT_SHOWCASE_CAMERA,
@@ -42,6 +43,8 @@ const _moodColorTarget = new THREE.Color();
 const _ringColorTarget = new THREE.Color();
 
 export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback }) => {
+  const { mode, budgets } = usePerformanceMode();
+  const showcaseRef = useRef<HTMLDivElement>(null);
   const mountRef = useRef<HTMLDivElement>(null);
 
   const [webglSupported, setWebglSupported] = useState(true);
@@ -67,6 +70,9 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
   const finishIdRef = useRef<FinishId>(finishId);
   finishIdRef.current = finishId;
 
+  const budgetsRef = useRef(budgets);
+  budgetsRef.current = budgets;
+
   const cameraGoalRef = useRef<{
     active: boolean;
     pos: [number, number, number];
@@ -78,6 +84,8 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
   });
 
   const pulseBurstRef = useRef(0);
+  const colorDirtyRef = useRef(true);
+  const wakeLoopRef = useRef<(() => void) | null>(null);
   const screenCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const screenTextureRef = useRef<THREE.CanvasTexture | null>(null);
   const phoneRigRef = useRef<BuiltPhoneRig | null>(null);
@@ -89,6 +97,8 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
     if (screenTextureRef.current) {
       screenTextureRef.current.needsUpdate = true;
     }
+    colorDirtyRef.current = true;
+    wakeLoopRef.current?.();
   };
 
   const handleTransform = () => {
@@ -133,6 +143,7 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
     setFinishId(id);
     const finish = getFinishById(id);
     phoneRigRef.current?.applyFinish(finish);
+    wakeLoopRef.current?.();
   };
 
   const handleResetView = () => {
@@ -143,11 +154,18 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
       pos: DEFAULT_SHOWCASE_CAMERA.position,
       look: DEFAULT_SHOWCASE_CAMERA.target,
     };
+    wakeLoopRef.current?.();
   };
+
+  // Quality signature rebuilds WebGL scene only if mode switches between 'high' and 'balanced'
+  const renderTierKey = mode === 'high' ? 'high' : 'balanced';
 
   useEffect(() => {
     const container = mountRef.current;
-    if (!container) return;
+    const showcaseEl = showcaseRef.current;
+    if (!container || !showcaseEl) return;
+
+    const tierBudgets = budgetsRef.current;
 
     // Software WebGL probe (per threejs/SKILL.md)
     let isSoftwareGl = false;
@@ -182,30 +200,33 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
 
     const renderer = new THREE.WebGLRenderer({
       alpha: true,
-      antialias: !isSoftwareGl,
-      powerPreference: 'high-performance',
+      antialias: !isSoftwareGl && tierBudgets.enableAntialias,
+      powerPreference: tierBudgets.mode === 'high' ? 'high-performance' : 'low-power',
     });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
     renderer.setSize(width, height);
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = !isSoftwareGl;
+    renderer.setPixelRatio(
+      isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, tierBudgets.maxDpr)
+    );
+    const useShadows = !isSoftwareGl && tierBudgets.enableShadows;
+    renderer.shadowMap.enabled = useShadows;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
-    // WebGL context loss safety listeners
     const onContextLost = (e: Event) => {
       e.preventDefault();
       setContextLost(true);
     };
     const onContextRestored = () => {
       setContextLost(false);
+      wakeLoop();
     };
     renderer.domElement.addEventListener('webglcontextlost', onContextLost);
     renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
 
-    // Procedural Studio RoomEnvironment PMREM (mandatory on all devices for true metallic reflections)
+    // Procedural Studio RoomEnvironment PMREM
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
     const envRT = pmremGenerator.fromScene(roomEnv, 0.04);
@@ -213,15 +234,17 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
     roomEnv.dispose();
     pmremGenerator.dispose();
 
-    // High-resolution 2D CanvasTexture for OLED Screen
+    // Scaled OLED CanvasTexture (768x1536 High -> 512x1024 Balanced)
     const screenCanvas = document.createElement('canvas');
-    screenCanvas.width = 768;
-    screenCanvas.height = 1536;
+    screenCanvas.width = Math.round(768 * tierBudgets.screenTexScale);
+    screenCanvas.height = Math.round(1536 * tierBudgets.screenTexScale);
     screenCanvasRef.current = screenCanvas;
 
     const screenTexture = new THREE.CanvasTexture(screenCanvas);
     screenTexture.colorSpace = THREE.SRGBColorSpace;
-    screenTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    screenTexture.anisotropy = isSoftwareGl
+      ? 1
+      : Math.min(4, renderer.capabilities.getMaxAnisotropy());
     screenTextureRef.current = screenTexture;
     drawPhoneScreen(screenCanvas, activeScenarioRef.current, storyStageRef.current, 0);
 
@@ -231,9 +254,9 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
 
     const warmKeyLight = new THREE.DirectionalLight(0xfff1dc, 2.3);
     warmKeyLight.position.set(4.5, 6.2, 5.5);
-    if (!isSoftwareGl) {
+    if (useShadows) {
       warmKeyLight.castShadow = true;
-      warmKeyLight.shadow.mapSize.set(1024, 1024);
+      warmKeyLight.shadow.mapSize.set(512, 512);
       warmKeyLight.shadow.camera.left = -4;
       warmKeyLight.shadow.camera.right = 4;
       warmKeyLight.shadow.camera.top = 4;
@@ -255,28 +278,33 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
     stageMoodLight.position.set(0, 1.6, 3.8);
     scene.add(stageMoodLight);
 
-    let rectSoftbox: THREE.RectAreaLight | null = null;
-    if (!isSoftwareGl) {
+    if (!isSoftwareGl && tierBudgets.enableRectAreaLight) {
       RectAreaLightUniformsLib.init();
-      rectSoftbox = new THREE.RectAreaLight(0xdbeafe, 2.4, 5, 2.6);
+      const rectSoftbox = new THREE.RectAreaLight(0xdbeafe, 2.4, 5, 2.6);
       rectSoftbox.position.set(-2.5, 3.8, 4.2);
       rectSoftbox.lookAt(0, 0, 0);
       scene.add(rectSoftbox);
     }
 
-    // Build Composite Multi-Layer Smartphone Model
+    // Build Composite Multi-Layer Smartphone Model calibrated to tierBudgets
     const phoneRig = buildPhoneModel(
       screenTexture,
       isSoftwareGl,
-      getFinishById(finishIdRef.current)
+      getFinishById(finishIdRef.current),
+      {
+        geoQuality: tierBudgets.geoQuality,
+        particleCount: tierBudgets.particleCount,
+        pcbTexScale: tierBudgets.pcbTexScale,
+        enableShadows: useShadows,
+      }
     );
     phoneRigRef.current = phoneRig;
     scene.add(phoneRig.root);
 
-    // OrbitControls for full 360 inspection
+    // OrbitControls for 360 inspection
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = !isSoftwareGl;
-    controls.dampingFactor = 0.052;
+    controls.dampingFactor = 0.055;
     controls.rotateSpeed = 0.78;
     controls.zoomSpeed = 0.85;
     controls.enablePan = false;
@@ -285,20 +313,64 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
     controls.target.set(...DEFAULT_SHOWCASE_CAMERA.target);
     controls.update();
 
+    let isDisposed = false;
+    let isInViewport = true;
+    let isTabVisible = typeof document !== 'undefined' ? !document.hidden : true;
+    let loopActive = false;
+    let frameId = 0;
+    let dampingTicksLeft = 0;
+    let pulseScale = 0;
+    let lastTime = performance.now();
+    let lastRenderTime = 0;
+    const startTime = lastTime;
+
+    const scheduleNextFrame = () => {
+      if (isDisposed || !isInViewport || !isTabVisible) {
+        loopActive = false;
+        return;
+      }
+      if (isSoftwareGl) {
+        afterDraw(tick);
+      } else {
+        frameId = requestAnimationFrame(tick);
+      }
+    };
+
+    function wakeLoop() {
+      if (isDisposed || !isInViewport || !isTabVisible) return;
+      if (!loopActive) {
+        loopActive = true;
+        lastTime = performance.now();
+        lastRenderTime = 0;
+        if (isSoftwareGl) {
+          renderer.render(scene, camera);
+          afterDraw(tick);
+        } else {
+          frameId = requestAnimationFrame(tick);
+        }
+      }
+    }
+    wakeLoopRef.current = wakeLoop;
+
     const onControlsStart = () => {
       cameraGoalRef.current.active = false;
+      dampingTicksLeft = controls.enableDamping ? 45 : 2;
       setAutoRotate(false);
+      wakeLoop();
+    };
+    const onControlsChange = () => {
+      dampingTicksLeft = Math.max(dampingTicksLeft, controls.enableDamping ? 35 : 2);
+      wakeLoop();
     };
     controls.addEventListener('start', onControlsStart);
+    controls.addEventListener('change', onControlsChange);
 
-    // Pre-warm shaders once on GPU
     if (!isSoftwareGl) {
       renderer.compile(scene, camera);
     }
 
     renderer.domElement.style.cursor = 'grab';
 
-    // Resize Observer
     const onResize = () => {
       if (!container) return;
       const w = container.clientWidth || 480;
@@ -306,15 +378,45 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      wakeLoop();
     };
     window.addEventListener('resize', onResize);
 
-    // Loop State
-    let frameId = 0;
-    let isDisposed = false;
-    let pulseScale = 0;
-    let lastTime = performance.now();
-    const startTime = lastTime;
+    // Pause WebGL completely when scrolled offscreen or browser tab hidden
+    let intersectionObserver: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      intersectionObserver = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          const nextVisible = Boolean(entry && (entry.isIntersecting || entry.intersectionRatio > 0));
+          if (nextVisible !== isInViewport) {
+            isInViewport = nextVisible;
+            if (!isInViewport) {
+              cancelAnimationFrame(frameId);
+              clearTimeout(frameId);
+              loopActive = false;
+            } else {
+              colorDirtyRef.current = true;
+              wakeLoop();
+            }
+          }
+        },
+        { threshold: 0.02 }
+      );
+      intersectionObserver.observe(showcaseEl);
+    }
+
+    const onVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+      if (!isTabVisible) {
+        cancelAnimationFrame(frameId);
+        clearTimeout(frameId);
+        loopActive = false;
+      } else if (isInViewport) {
+        wakeLoop();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     function afterDraw(cb: () => void) {
       const gl = renderer.getContext() as WebGL2RenderingContext;
@@ -325,8 +427,9 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
       const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       gl.flush();
       const poll = () => {
-        if (isDisposed) {
+        if (isDisposed || !isInViewport || !isTabVisible) {
           if (sync) gl.deleteSync(sync);
+          loopActive = false;
           return;
         }
         const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
@@ -341,15 +444,35 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
     }
 
     const tick = () => {
-      if (isDisposed) return;
+      if (isDisposed || !isInViewport || !isTabVisible) {
+        loopActive = false;
+        return;
+      }
 
       const now = performance.now();
+      const targetFps = budgetsRef.current.target3DFps || 30;
+      const minIntervalMs = targetFps >= 55 ? 0 : 1000 / targetFps;
+      const isInteractiveTransition =
+        cameraGoalRef.current.active ||
+        pulseBurstRef.current > 0.01 ||
+        storyStageRef.current === 'transforming' ||
+        dampingTicksLeft > 0;
+
+      // Throttle idle rotation frames in Balanced mode (~30fps) while keeping interactions immediate
+      if (!isSoftwareGl && !isInteractiveTransition && minIntervalMs > 0 && now - lastRenderTime < minIntervalMs) {
+        frameId = requestAnimationFrame(tick);
+        return;
+      }
+
+      lastRenderTime = now;
       const delta = Math.min(0.14, Math.max(0.001, (now - lastTime) / 1000));
       const elapsed = (now - startTime) / 1000;
       lastTime = now;
 
       // 1. Floating idle levitation + subtle auto showcase sway
-      phoneRig.root.position.y = Math.sin(elapsed * 1.45) * 0.08;
+      if (autoRotateRef.current) {
+        phoneRig.root.position.y = Math.sin(elapsed * 1.45) * 0.08;
+      }
       if (autoRotateRef.current && !cameraGoalRef.current.active) {
         phoneRig.root.rotation.y = THREE.MathUtils.damp(
           phoneRig.root.rotation.y,
@@ -361,7 +484,7 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
         phoneRig.root.rotation.y = THREE.MathUtils.damp(phoneRig.root.rotation.y, 0, 7, delta);
       }
 
-      // 2. Smooth Spherical Camera Preset Glide (orbits cleanly around phone without clipping)
+      // 2. Smooth Spherical Camera Preset Glide
       if (cameraGoalRef.current.active) {
         _camTargetPos.set(...cameraGoalRef.current.pos);
         _camTargetLook.set(...cameraGoalRef.current.look);
@@ -395,24 +518,28 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
         }
       }
       controls.update();
+      if (dampingTicksLeft > 0) dampingTicksLeft -= 1;
 
       // 4. Story Stage Lighting, Shield Rings & Energy Wave Shockwave
       const stage = storyStageRef.current;
       const profile = getStageVisualProfile(stage);
       _moodColorTarget.setHex(profile.lightHex);
-      stageMoodLight.color.lerp(_moodColorTarget, 1 - Math.exp(-5 * delta));
-      stageMoodLight.intensity = THREE.MathUtils.damp(
-        stageMoodLight.intensity,
-        profile.ringIntensity,
-        5,
-        delta
-      );
-
       _ringColorTarget.setHex(profile.lightHex);
-      phoneRig.materials.ringMat1.color.lerp(_ringColorTarget, 1 - Math.exp(-5 * delta));
-      phoneRig.materials.ringMat2.color.lerp(_ringColorTarget, 1 - Math.exp(-5 * delta));
-      phoneRig.materials.shieldGlowMat.emissive.lerp(_ringColorTarget, 1 - Math.exp(-5 * delta));
-      phoneRig.materials.shieldGlowMat.color.lerp(_ringColorTarget, 1 - Math.exp(-5 * delta));
+
+      if (colorDirtyRef.current) {
+        const lerpFactor = 1 - Math.exp(-5 * delta);
+        stageMoodLight.color.lerp(_moodColorTarget, lerpFactor);
+        stageMoodLight.intensity = THREE.MathUtils.damp(
+          stageMoodLight.intensity,
+          profile.ringIntensity,
+          5,
+          delta
+        );
+        phoneRig.materials.ringMat1.color.lerp(_ringColorTarget, lerpFactor);
+        phoneRig.materials.ringMat2.color.lerp(_ringColorTarget, lerpFactor);
+        phoneRig.materials.shieldGlowMat.emissive.lerp(_ringColorTarget, lerpFactor);
+        phoneRig.materials.shieldGlowMat.color.lerp(_ringColorTarget, lerpFactor);
+      }
 
       const ringSpeed = stage === 'supportive' ? 0.55 : stage === 'escalated' ? 1.35 : 0.35;
       phoneRig.shieldAura.ringOuter.rotation.z += delta * ringSpeed;
@@ -437,62 +564,90 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
         phoneRig.materials.pulseWaveMat.opacity = 0;
       }
 
-      // 5. Dynamic Orbital Particles (zero allocations)
-      const posAttr = phoneRig.shieldAura.particles.geometry.getAttribute(
-        'position'
-      ) as THREE.BufferAttribute;
-      const colAttr = phoneRig.shieldAura.particles.geometry.getAttribute(
-        'color'
-      ) as THREE.BufferAttribute;
+      // 5. Dynamic Orbital Particles (zero allocations, color upload skipped once converged)
       const angles = phoneRig.shieldAura.particleBaseAngles;
-      const radii = phoneRig.shieldAura.particleBaseRadii;
-      const ys = phoneRig.shieldAura.particleBaseY;
-      const orbitRate = stage === 'escalated' ? 0.72 : stage === 'supportive' ? 0.28 : 0.16;
       const pCount = angles.length;
+      if (pCount > 0) {
+        const posAttr = phoneRig.shieldAura.particles.geometry.getAttribute(
+          'position'
+        ) as THREE.BufferAttribute;
+        const colAttr = phoneRig.shieldAura.particles.geometry.getAttribute(
+          'color'
+        ) as THREE.BufferAttribute;
+        const radii = phoneRig.shieldAura.particleBaseRadii;
+        const ys = phoneRig.shieldAura.particleBaseY;
+        const orbitRate = stage === 'escalated' ? 0.72 : stage === 'supportive' ? 0.28 : 0.16;
 
-      const colorStep = 1 - Math.exp(-6 * delta);
-      for (let i = 0; i < pCount; i++) {
-        const a = angles[i] + elapsed * orbitRate * (i % 2 === 0 ? 1 : -0.75);
-        const r = radii[i] + Math.sin(elapsed * 1.4 + i) * (stage === 'escalated' ? 0.25 : 0.08);
-        posAttr.setXYZ(
-          i,
-          Math.cos(a) * r,
-          ys[i] + Math.sin(elapsed * 1.1 + i * 0.5) * 0.14,
-          Math.sin(a) * r
-        );
-        colAttr.setXYZ(
-          i,
-          THREE.MathUtils.lerp(colAttr.getX(i), _ringColorTarget.r, colorStep),
-          THREE.MathUtils.lerp(colAttr.getY(i), _ringColorTarget.g, colorStep),
-          THREE.MathUtils.lerp(colAttr.getZ(i), _ringColorTarget.b, colorStep)
-        );
+        const colorStep = 1 - Math.exp(-6 * delta);
+        let maxColorDiff = 0;
+
+        for (let i = 0; i < pCount; i++) {
+          const a = angles[i] + elapsed * orbitRate * (i % 2 === 0 ? 1 : -0.75);
+          const r = radii[i] + Math.sin(elapsed * 1.4 + i) * (stage === 'escalated' ? 0.25 : 0.08);
+          posAttr.setXYZ(
+            i,
+            Math.cos(a) * r,
+            ys[i] + Math.sin(elapsed * 1.1 + i * 0.5) * 0.14,
+            Math.sin(a) * r
+          );
+
+          if (colorDirtyRef.current) {
+            const nr = THREE.MathUtils.lerp(colAttr.getX(i), _ringColorTarget.r, colorStep);
+            const ng = THREE.MathUtils.lerp(colAttr.getY(i), _ringColorTarget.g, colorStep);
+            const nb = THREE.MathUtils.lerp(colAttr.getZ(i), _ringColorTarget.b, colorStep);
+            colAttr.setXYZ(i, nr, ng, nb);
+            maxColorDiff = Math.max(
+              maxColorDiff,
+              Math.abs(nr - _ringColorTarget.r) +
+                Math.abs(ng - _ringColorTarget.g) +
+                Math.abs(nb - _ringColorTarget.b)
+            );
+          }
+        }
+        posAttr.needsUpdate = true;
+        if (colorDirtyRef.current) {
+          colAttr.needsUpdate = true;
+          if (maxColorDiff < 0.015 && Math.abs(stageMoodLight.intensity - profile.ringIntensity) < 0.05) {
+            colorDirtyRef.current = false;
+          }
+        }
       }
-      posAttr.needsUpdate = true;
-      colAttr.needsUpdate = true;
 
       renderer.render(scene, camera);
 
-      if (isSoftwareGl) {
-        afterDraw(tick);
+      // Demand-based idle sleep: if autoRotate is off and transitions settled, stop rendering until next interaction
+      const shouldContinueLoop =
+        autoRotateRef.current ||
+        cameraGoalRef.current.active ||
+        pulseBurstRef.current > 0.01 ||
+        stage === 'transforming' ||
+        dampingTicksLeft > 0 ||
+        colorDirtyRef.current ||
+        Math.abs(phoneRig.root.rotation.y) > 0.005;
+
+      if (shouldContinueLoop) {
+        scheduleNextFrame();
       } else {
-        frameId = requestAnimationFrame(tick);
+        loopActive = false;
       }
     };
 
-    if (isSoftwareGl) {
-      renderer.render(scene, camera);
-      afterDraw(tick);
-    } else {
-      frameId = requestAnimationFrame(tick);
-    }
+    // Initial draw + start loop cleanly
+    colorDirtyRef.current = true;
+    wakeLoop();
 
     return () => {
       isDisposed = true;
+      loopActive = false;
+      wakeLoopRef.current = null;
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
 
+      intersectionObserver?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('resize', onResize);
       controls.removeEventListener('start', onControlsStart);
+      controls.removeEventListener('change', onControlsChange);
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
 
@@ -506,7 +661,16 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
       }
       renderer.dispose();
     };
-  }, []);
+  }, [renderTierKey]);
+
+  if (!webglSupported || contextLost) {
+    return (
+      <Phone2DFallback
+        onTransformCallback={onTransformCallback}
+        badgeLabel={contextLost ? 'Restoring 3D' : '2D Safe Mode'}
+      />
+    );
+  }
 
   const activeScenario = PHONE_SCENARIOS[activeScenarioIdx] ?? PHONE_SCENARIOS[0];
   const stageProfile = getStageVisualProfile(storyStage);
@@ -514,11 +678,13 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
 
   return (
     <div
+      ref={showcaseRef}
       className="relative w-full flex flex-col items-center select-none"
       data-testid="hero-3d-showcase"
       data-scenario={activeScenario.id}
       data-stage={storyStage}
       data-finish={finishId}
+      data-perf-tier={renderTierKey}
     >
       {/* 3D WebGL Viewport Container */}
       <div className="relative w-full h-[500px] sm:h-[560px] rounded-3xl border border-[#1E2C4A]/75 bg-gradient-to-b from-[#090F20]/85 via-[#070B17]/90 to-[#0B1224]/85 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.8)] overflow-hidden">
@@ -529,21 +695,6 @@ export const Hero3DPhone: React.FC<Hero3DPhoneProps> = ({ onTransformCallback })
           className="w-full h-full"
           aria-label="Interactive 3D smartphone digital respect simulator. Drag to orbit 360 degrees or scroll to zoom."
         />
-
-        {/* WebGL Fallback or Context Lost Guard */}
-        {(!webglSupported || contextLost) && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#090F1E] p-8 text-center z-20">
-            <div className="w-16 h-16 rounded-2xl bg-[#53D8FF]/15 flex items-center justify-center mb-4 text-[#53D8FF]">
-              <Shield className="w-8 h-8" />
-            </div>
-            <h3 className="text-xl font-bold text-white mb-2">
-              {contextLost ? 'Restoring 3D Graphics Context' : 'Think Before You Type'}
-            </h3>
-            <p className="text-sm text-[#A7B3C9] max-w-sm">
-              Explore the interactive scenarios and digital safety checklist using the controls below.
-            </p>
-          </div>
-        )}
 
         {/* Top Minimal HUD Row (No backdrop-filter over WebGL, no pulsating dots) */}
         {hudVisible && (

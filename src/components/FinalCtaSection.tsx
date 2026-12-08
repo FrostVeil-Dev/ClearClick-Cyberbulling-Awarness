@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Heart,
   ShieldCheck,
@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { playSound } from '../utils/audio';
 import { computeParallaxOffset } from '../utils/interactiveFx';
+import { usePerformanceMode } from '../utils/PerformanceContext';
 import { MagneticButton } from './InteractiveSurface';
 
 interface FinalCtaSectionProps {
@@ -27,10 +28,30 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
   onRetestQuiz,
   onBackToTop
 }) => {
+  const { mode, budgets } = usePerformanceMode();
+  const sectionRef = useRef<HTMLElement | null>(null);
   const auraRef = useRef<HTMLDivElement | null>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setInView(entry.isIntersecting || entry.intersectionRatio > 0);
+        }
+      },
+      { rootMargin: '120px 0px', threshold: 0.01 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
+    if (!budgets.enableParallax || !inView) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     let rafId = 0;
@@ -57,30 +78,48 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
     };
-  }, []);
+  }, [budgets.enableParallax, inView]);
+
+  const activeParticles = !budgets.enableParticles
+    ? []
+    : mode === 'balanced'
+    ? CTA_PARTICLES.slice(0, 2)
+    : CTA_PARTICLES;
 
   return (
-    <section className="relative py-28 bg-gradient-to-b from-[#080D1B]/95 via-[#0A1021]/96 to-[#060A15]/98 border-t border-[#1E2C4A]/60 cc-section-edge overflow-hidden text-center">
+    <section
+      ref={sectionRef}
+      data-in-view={inView ? 'true' : 'false'}
+      className="relative py-28 bg-gradient-to-b from-[#080D1B]/95 via-[#0A1021]/96 to-[#060A15]/98 border-t border-[#1E2C4A]/60 cc-section-edge overflow-hidden text-center"
+    >
 
-      {/* Parallax Decorative Dark Glow Blob */}
+      {/* Parallax Decorative Dark Radial Gradient (zero CSS blur filter) */}
       <div
         ref={auraRef}
         aria-hidden="true"
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[580px] h-[580px] pointer-events-none will-change-transform"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[620px] h-[620px] pointer-events-none"
       >
-        <div className="w-full h-full bg-gradient-to-tr from-[#53D8FF]/[0.065] via-[#8B7CFF]/[0.055] to-[#38BDF8]/[0.04] rounded-full blur-3xl cc-aurora-b" />
+        <div
+          className={`w-full h-full rounded-full ${mode === 'high' ? 'cc-aurora-b' : ''}`}
+          style={{
+            background:
+              'radial-gradient(closest-side, rgba(83, 216, 255, 0.08), rgba(139, 124, 255, 0.048) 52%, transparent 100%)'
+          }}
+        />
       </div>
 
       {/* Subtle Floating Light Particles */}
-      <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden">
-        {CTA_PARTICLES.map((p, idx) => (
-          <span
-            key={idx}
-            className={`absolute w-1.5 h-1.5 rounded-full ${p.color} cc-particle`}
-            style={{ top: p.top, left: p.left, animationDelay: p.delay, animationDuration: p.duration }}
-          />
-        ))}
-      </div>
+      {activeParticles.length > 0 && (
+        <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden">
+          {activeParticles.map((p, idx) => (
+            <span
+              key={idx}
+              className={`absolute w-1.5 h-1.5 rounded-full ${p.color} cc-particle`}
+              style={{ top: p.top, left: p.left, animationDelay: p.delay, animationDuration: p.duration }}
+            />
+          ))}
+        </div>
+      )}
 
       <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
 

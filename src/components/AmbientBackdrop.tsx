@@ -1,13 +1,15 @@
 import React, { useEffect, useRef } from 'react';
 import { clampFrameDelta, dampNumber } from '../utils/motion';
 import { computeParallaxOffset } from '../utils/interactiveFx';
+import { usePerformanceMode } from '../utils/PerformanceContext';
 
 /**
  * Subtle ambient background atmosphere & damped cursor-reactive light layer.
- * Purely decorative, compositor-driven, and automatically simplified under
- * coarse pointers or prefers-reduced-motion.
+ * Uses pre-feathered radial gradients instead of expensive 140px CSS blurs,
+ * and scales/pauses automatically based on adaptive performance mode.
  */
 export const AmbientBackdrop: React.FC = () => {
+  const { mode, budgets } = usePerformanceMode();
   const glowRef = useRef<HTMLDivElement | null>(null);
   const orbTopRef = useRef<HTMLDivElement | null>(null);
   const orbMidRef = useRef<HTMLDivElement | null>(null);
@@ -17,7 +19,7 @@ export const AmbientBackdrop: React.FC = () => {
 
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) return;
+    if (reducedMotion || (!budgets.enableCursorGlow && !budgets.enableParallax)) return;
 
     let rafId = 0;
     let pointerLoopActive = false;
@@ -39,13 +41,13 @@ export const AmbientBackdrop: React.FC = () => {
       state.currentY = dampNumber(state.currentY, state.targetY, 9, dt);
 
       if (glowRef.current) {
-        glowRef.current.style.background = `radial-gradient(660px circle at ${state.currentX.toFixed(1)}px ${state.currentY.toFixed(1)}px, rgba(83, 216, 255, 0.068), rgba(56, 189, 248, 0.024) 40%, transparent 72%)`;
+        glowRef.current.style.background = `radial-gradient(620px circle at ${state.currentX.toFixed(1)}px ${state.currentY.toFixed(1)}px, rgba(83, 216, 255, 0.064), rgba(56, 189, 248, 0.022) 40%, transparent 72%)`;
         glowRef.current.style.opacity = state.visible ? '1' : '0';
       }
 
       const settled =
-        Math.abs(state.targetX - state.currentX) < 0.6 &&
-        Math.abs(state.targetY - state.currentY) < 0.6;
+        Math.abs(state.targetX - state.currentX) < 0.8 &&
+        Math.abs(state.targetY - state.currentY) < 0.8;
 
       if (!settled && state.visible) {
         rafId = window.requestAnimationFrame(updateGlow);
@@ -55,7 +57,7 @@ export const AmbientBackdrop: React.FC = () => {
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      if (!finePointer) return;
+      if (!finePointer || !budgets.enableCursorGlow) return;
       if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
 
       if (!state.visible) {
@@ -101,12 +103,14 @@ export const AmbientBackdrop: React.FC = () => {
       scrollRaf = window.requestAnimationFrame(syncParallax);
     };
 
-    syncParallax();
-    if (finePointer) {
+    if (finePointer && budgets.enableCursorGlow) {
       window.addEventListener('pointermove', onPointerMove, { passive: true });
       document.addEventListener('mouseout', onMouseLeave);
     }
-    window.addEventListener('scroll', onScroll, { passive: true });
+    if (budgets.enableParallax) {
+      syncParallax();
+      window.addEventListener('scroll', onScroll, { passive: true });
+    }
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
@@ -115,39 +119,63 @@ export const AmbientBackdrop: React.FC = () => {
       document.removeEventListener('mouseout', onMouseLeave);
       window.removeEventListener('scroll', onScroll);
     };
-  }, []);
+  }, [budgets.enableCursorGlow, budgets.enableParallax]);
 
   return (
     <>
-      {/* Fixed ultra-deep midnight navy gradient atmosphere behind sections */}
+      {/* Fixed ultra-deep midnight navy gradient atmosphere behind sections (zero CSS blur filters) */}
       <div
         aria-hidden="true"
         className="fixed inset-0 pointer-events-none z-0 overflow-hidden no-print bg-[#060A15]"
       >
         <div
           ref={orbTopRef}
-          className="absolute -top-44 -left-32 w-[520px] h-[520px] will-change-transform"
+          className="absolute -top-44 -left-32 w-[620px] h-[620px]"
         >
-          <div className="w-full h-full rounded-full bg-[#53D8FF]/[0.038] blur-[130px] cc-aurora-a" />
+          <div
+            className={`w-full h-full rounded-full ${mode === 'high' ? 'cc-aurora-a' : ''}`}
+            style={{
+              background:
+                'radial-gradient(closest-side, rgba(83, 216, 255, 0.058), rgba(83, 216, 255, 0.018) 52%, transparent 100%)',
+            }}
+          />
         </div>
 
-        <div
-          ref={orbMidRef}
-          className="absolute top-[38%] -right-40 w-[560px] h-[560px] will-change-transform"
-        >
-          <div className="w-full h-full rounded-full bg-[#8B7CFF]/[0.036] blur-[140px] cc-aurora-b" />
-        </div>
+        {mode !== 'low' && (
+          <>
+            <div
+              ref={orbMidRef}
+              className="absolute top-[38%] -right-40 w-[640px] h-[640px]"
+            >
+              <div
+                className={`w-full h-full rounded-full ${mode === 'high' ? 'cc-aurora-b' : ''}`}
+                style={{
+                  background:
+                    'radial-gradient(closest-side, rgba(139, 124, 255, 0.052), rgba(139, 124, 255, 0.016) 52%, transparent 100%)',
+                }}
+              />
+            </div>
 
-        <div className="absolute -bottom-44 left-1/3 w-[480px] h-[480px] rounded-full bg-[#38BDF8]/[0.03] blur-[130px] cc-aurora-a" />
+            <div
+              className={`absolute -bottom-44 left-1/3 w-[560px] h-[560px] rounded-full ${mode === 'high' ? 'cc-aurora-a' : ''}`}
+              style={{
+                background:
+                  'radial-gradient(closest-side, rgba(56, 189, 248, 0.044), rgba(56, 189, 248, 0.012) 52%, transparent 100%)',
+              }}
+            />
+          </>
+        )}
       </div>
 
       {/* Subtle cyan cursor-following ambient illumination overlay */}
-      <div
-        ref={glowRef}
-        aria-hidden="true"
-        data-testid="ambient-cursor-glow"
-        className="fixed inset-0 pointer-events-none z-[25] opacity-0 transition-opacity duration-500 no-print"
-      />
+      {budgets.enableCursorGlow && (
+        <div
+          ref={glowRef}
+          aria-hidden="true"
+          data-testid="ambient-cursor-glow"
+          className="fixed inset-0 pointer-events-none z-[25] opacity-0 transition-opacity duration-500 no-print"
+        />
+      )}
     </>
   );
 };

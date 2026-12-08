@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CursorMode, resolveCursorModeFromElement } from '../utils/cursor';
 import { clampFrameDelta, dampNumber } from '../utils/motion';
+import { usePerformanceMode } from '../utils/PerformanceContext';
 
 interface Ripple {
   id: number;
@@ -10,6 +11,7 @@ interface Ripple {
 }
 
 export const CustomCursor: React.FC = () => {
+  const { budgets } = usePerformanceMode();
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
   const [mode, setMode] = useState<CursorMode>('default');
@@ -36,8 +38,10 @@ export const CustomCursor: React.FC = () => {
     const finePointerMq = window.matchMedia('(hover: hover) and (pointer: fine)');
     const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    if (!finePointerMq.matches) {
+    if (!finePointerMq.matches || !budgets.enableCustomCursor || reducedMotionMq.matches) {
       setEnabled(false);
+      setVisible(false);
+      document.documentElement.classList.remove('has-custom-cursor');
       return;
     }
 
@@ -163,7 +167,7 @@ export const CustomCursor: React.FC = () => {
       document.removeEventListener('mouseout', onPointerLeaveWindow);
       window.removeEventListener('blur', onBlur);
     };
-  }, []);
+  }, [budgets.enableCustomCursor]);
 
   if (!enabled) return null;
 

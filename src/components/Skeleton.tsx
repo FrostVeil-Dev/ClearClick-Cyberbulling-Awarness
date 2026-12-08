@@ -33,25 +33,28 @@ interface SectionSkeletonProps {
   id: string;
   variant: SkeletonVariant;
   bgOverride?: string;
+  containerRef?: React.Ref<HTMLElement>;
 }
 
 export const SectionSkeleton: React.FC<SectionSkeletonProps> = ({
   id,
   variant,
-  bgOverride
+  bgOverride,
+  containerRef
 }) => {
   const preset = getSkeletonPreset(variant);
   const sectionBg = bgOverride ?? preset.bgClass;
 
   return (
     <section
+      ref={containerRef}
       id={id}
       data-skeleton="true"
       data-testid={`section-skeleton-${variant}`}
       role="status"
       aria-busy="true"
       aria-label={preset.ariaLabel}
-      className={`py-24 ${sectionBg} border-t border-[#1E2C4A]/60 relative`}
+      className={`py-24 ${sectionBg} border-t border-[#1E2C4A]/60 relative overflow-hidden`}
     >
       <span className="sr-only">{preset.ariaLabel}</span>
 
@@ -91,8 +94,8 @@ export const SectionSkeleton: React.FC<SectionSkeletonProps> = ({
           <div className="bg-[#0D1528] border border-[#1E2C4A]/85 rounded-2xl p-6 sm:p-10 shadow-2xl">
             {/* Top Bar / Counter */}
             <div className="flex items-center justify-between gap-4 mb-6 pb-6 border-b border-[#1E2C4A]">
-              <div className="space-y-2 flex-1">
-                <Skeleton className="h-3.5 w-40" rounded="md" />
+              <div className="space-y-2 flex-1 min-w-0">
+                <Skeleton className="h-3.5 w-40 max-w-full" rounded="md" />
                 <Skeleton className="h-7 w-64 max-w-full" rounded="lg" />
               </div>
               <Skeleton className="h-10 w-24 shrink-0" rounded="lg" />

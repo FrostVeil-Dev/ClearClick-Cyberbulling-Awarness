@@ -15,6 +15,8 @@ import {
   formatCertificateClipboardText,
   PledgeCertificateSummary
 } from '../utils/share';
+import { usePerformanceMode } from '../utils/PerformanceContext';
+import { PerformancePreference } from '../utils/performance';
 
 interface FooterProps {
   onNavigate: (sectionId: string) => void;
@@ -27,6 +29,7 @@ export const Footer: React.FC<FooterProps> = ({
   onNavigate,
   pledgeCertificate = null
 }) => {
+  const { mode, preference, recommendedMode, setPreference } = usePerformanceMode();
   const [shareOpen, setShareOpen] = useState(false);
   const [copyStatus, setCopyStatus] = useState<CopyTarget>(null);
   const shareContainerRef = useRef<HTMLDivElement | null>(null);
@@ -358,9 +361,51 @@ export const Footer: React.FC<FooterProps> = ({
 
         </div>
 
-        {/* Bottom Legal / Copyright Strip */}
-        <div className="pt-8 border-t border-[#1E2C4A]/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#718096]">
+        {/* Bottom Legal / Copyright & Graphics Mode Strip */}
+        <div className="pt-8 border-t border-[#1E2C4A]/60 flex flex-col lg:flex-row items-center justify-between gap-4 text-xs text-[#718096]">
           <p>© {new Date().getFullYear()} CLEARCLICK Initiative. Built for educational social awareness.</p>
+
+          <div
+            data-testid="perf-mode-switcher"
+            role="group"
+            aria-label="Graphics performance mode"
+            className="flex flex-wrap items-center justify-center gap-1.5 text-[11px]"
+          >
+            <span className="text-[#A7B3C9] font-mono mr-1">
+              Graphics:
+            </span>
+            {(
+              [
+                { id: 'auto', label: `Auto (${recommendedMode[0].toUpperCase()}${recommendedMode.slice(1)})` },
+                { id: 'high', label: 'High' },
+                { id: 'balanced', label: 'Balanced' },
+                { id: 'low', label: 'Low' }
+              ] as Array<{ id: PerformancePreference; label: string }>
+            ).map((opt) => {
+              const isSelected = preference === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  data-testid={`perf-mode-btn-${opt.id}`}
+                  aria-pressed={isSelected}
+                  onClick={() => {
+                    playSound('uiToggle');
+                    setPreference(opt.id);
+                  }}
+                  className={`px-2.5 py-1 rounded-md border font-mono transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#53D8FF]/15 border-[#53D8FF]/60 text-[#53D8FF] font-semibold'
+                      : 'bg-[#0B1222] border-[#1E2C4A] text-[#A7B3C9] hover:text-white hover:border-[#53D8FF]/35'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+            <span className="sr-only">Active performance mode: {mode}</span>
+          </div>
+
           <div className="flex items-center gap-4 text-[11px]">
             <span>Non-Commercial Educational Platform</span>
             <span>·</span>

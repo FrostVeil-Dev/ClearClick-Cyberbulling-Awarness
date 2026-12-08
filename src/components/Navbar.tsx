@@ -7,6 +7,7 @@ import {
   JourneyStatus
 } from '../utils/journeyProgress';
 import { getRovingIndex } from '../utils/keyboardNavigation';
+import { usePerformanceMode } from '../utils/PerformanceContext';
 import { MagneticButton } from './InteractiveSurface';
 
 interface NavbarProps {
@@ -20,29 +21,66 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenShortcuts,
   activeSection
 }) => {
+  const { budgets } = usePerformanceMode();
   const [isMuted, setIsMuted] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [scrollMetrics, setScrollMetrics] = useState({
-    scrollTop: 0,
-    scrollHeight: 0,
-    clientHeight: 0
-  });
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [journey, setJourney] = useState<JourneyStatus>(() =>
+    resolveJourneyStatus(0, 1, 1, activeSection)
+  );
   const navLinkRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const mobileMenuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const progressFillRef = useRef<HTMLDivElement | null>(null);
+  const ringCircleRef = useRef<SVGCircleElement | null>(null);
+  const activeSectionRef = useRef(activeSection);
+  activeSectionRef.current = activeSection;
+
   const [navIndicator, setNavIndicator] = useState<{
     left: number;
     width: number;
     visible: boolean;
   }>({ left: 0, width: 0, visible: false });
 
+  const ringRadius = 6.5;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+
   const syncScrollMetrics = useCallback(() => {
     const doc = document.documentElement;
-    setScrollMetrics({
-      scrollTop: window.scrollY || doc.scrollTop || 0,
-      scrollHeight: doc.scrollHeight,
-      clientHeight: doc.clientHeight
+    const scrollTop = window.scrollY || doc.scrollTop || 0;
+    const nextScrolled = scrollTop > 16;
+    const next = resolveJourneyStatus(
+      scrollTop,
+      doc.scrollHeight,
+      doc.clientHeight,
+      activeSectionRef.current
+    );
+
+    if (progressFillRef.current) {
+      progressFillRef.current.style.transform = `scaleX(${next.ratio})`;
+    }
+    if (ringCircleRef.current) {
+      ringCircleRef.current.style.strokeDashoffset = String(
+        ringCircumference * (1 - next.ratio)
+      );
+    }
+
+    setIsScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled));
+    setJourney((prev) => {
+      if (
+        prev.percentage === next.percentage &&
+        prev.currentStep === next.currentStep &&
+        prev.currentLabel === next.currentLabel &&
+        prev.isComplete === next.isComplete
+      ) {
+        return prev;
+      }
+      return next;
     });
-  }, []);
+  }, [ringCircumference]);
+
+  useEffect(() => {
+    syncScrollMetrics();
+  }, [activeSection, syncScrollMetrics]);
 
   useEffect(() => {
     setIsMuted(getAudioMuted());
@@ -79,13 +117,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     window.addEventListener('keydown', handleEscape);
     return () => window.removeEventListener('keydown', handleEscape);
   }, [mobileMenuOpen]);
-
-  const journey: JourneyStatus = resolveJourneyStatus(
-    scrollMetrics.scrollTop,
-    scrollMetrics.scrollHeight,
-    scrollMetrics.clientHeight,
-    activeSection
-  );
 
   const handleAudioToggle = () => {
     const nextMuted = toggleAudioMute();
@@ -142,17 +173,18 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
   };
 
-  const ringRadius = 6.5;
-  const ringCircumference = 2 * Math.PI * ringRadius;
   const ringOffset = ringCircumference * (1 - journey.ratio);
-  const isScrolled = scrollMetrics.scrollTop > 16;
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-40 backdrop-blur-md border-b transition-[background-color,border-color,box-shadow] duration-300 no-print ${
+      className={`fixed top-0 left-0 right-0 z-40 ${
+        budgets.enableBackdropBlur ? 'backdrop-blur-md' : ''
+      } border-b transition-[background-color,border-color,box-shadow] duration-300 no-print ${
         isScrolled
-          ? 'bg-[#070B17]/95 border-[#1E2C4A]/85 shadow-xl shadow-black/50'
-          : 'bg-[#080D1B]/86 border-[#1E2C4A]/50'
+          ? 'bg-[#070B17]/97 border-[#1E2C4A]/85 shadow-xl shadow-black/50'
+          : budgets.enableBackdropBlur
+          ? 'bg-[#080D1B]/86 border-[#1E2C4A]/50'
+          : 'bg-[#080D1B]/95 border-[#1E2C4A]/65'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 xl:gap-8">
@@ -236,6 +268,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 strokeWidth="2"
               />
               <circle
+                ref={ringCircleRef}
                 cx="9"
                 cy="9"
                 r={ringRadius}
@@ -245,7 +278,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 strokeLinecap="round"
                 strokeDasharray={ringCircumference}
                 strokeDashoffset={ringOffset}
-                className="transition-[stroke-dashoffset,stroke] duration-150 ease-out motion-reduce:transition-none"
+                className="transition-[stroke] duration-150 ease-out motion-reduce:transition-none"
               />
             </svg>
             <span
@@ -335,9 +368,10 @@ export const Navbar: React.FC<NavbarProps> = ({
         className="relative h-[3px] w-full bg-[#10182A]/95 overflow-hidden pointer-events-none"
       >
         <div
+          ref={progressFillRef}
           data-testid="nav-scroll-progress-fill"
           data-progress={journey.percentage}
-          className="h-full w-full origin-left bg-gradient-to-r from-[#53D8FF] via-[#8B7CFF] to-[#69E6B1] transition-transform duration-150 ease-out motion-reduce:transition-none"
+          className="h-full w-full origin-left bg-gradient-to-r from-[#53D8FF] via-[#8B7CFF] to-[#69E6B1]"
           style={{ transform: `scaleX(${journey.ratio})` }}
         />
         {/* Subtle section step ticks across the rail */}

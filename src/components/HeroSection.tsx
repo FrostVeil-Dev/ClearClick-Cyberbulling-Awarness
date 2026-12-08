@@ -1,9 +1,14 @@
-import React, { useEffect, useRef } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowDown, CheckSquare } from 'lucide-react';
-import { Hero3DPhone } from './Hero3DPhone';
 import { playSound } from '../utils/audio';
 import { computeParallaxOffset } from '../utils/interactiveFx';
+import { usePerformanceMode } from '../utils/PerformanceContext';
 import { MagneticButton, SpotlightCard } from './InteractiveSurface';
+import { Phone2DFallback } from './Phone2DFallback';
+
+const Hero3DPhone = lazy(() =>
+  import('./Hero3DPhone').then((m) => ({ default: m.Hero3DPhone }))
+);
 
 interface HeroSectionProps {
   onExplore: () => void;
@@ -20,11 +25,31 @@ const HERO_PARTICLES = [
 ];
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onExplore, onTakeQuiz }) => {
+  const { mode, budgets } = usePerformanceMode();
+  const sectionRef = useRef<HTMLElement | null>(null);
   const parallaxLeftRef = useRef<HTMLDivElement | null>(null);
   const parallaxRightRef = useRef<HTMLDivElement | null>(null);
+  const [inView, setInView] = useState(true);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setInView(entry.isIntersecting || entry.intersectionRatio > 0);
+        }
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
+    if (!budgets.enableParallax || !inView) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     let rafId = 0;
@@ -44,50 +69,74 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExplore, onTakeQuiz 
       rafId = window.requestAnimationFrame(syncParallax);
     };
 
+    syncParallax();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
     };
-  }, []);
+  }, [budgets.enableParallax, inView]);
+
+  const activeParticles = !budgets.enableParticles
+    ? []
+    : mode === 'balanced'
+    ? HERO_PARTICLES.slice(0, 3)
+    : HERO_PARTICLES;
 
   return (
-    <section id="hero" className="relative min-h-[92vh] pt-24 pb-16 flex items-center overflow-hidden bg-gradient-to-b from-[#070B18]/92 via-[#080D1B]/90 to-[#080D1B]/95">
-      {/* Parallax Background Subtle Dark Gradient Blobs */}
+    <section
+      ref={sectionRef}
+      id="hero"
+      data-in-view={inView ? 'true' : 'false'}
+      className="relative min-h-[92vh] pt-24 pb-16 flex items-center overflow-hidden bg-gradient-to-b from-[#070B18]/92 via-[#080D1B]/90 to-[#080D1B]/95"
+    >
+      {/* Parallax Background Subtle Dark Radial Gradients (zero CSS blur filters) */}
       <div
         ref={parallaxLeftRef}
         aria-hidden="true"
-        className="absolute top-1/4 left-1/10 w-96 h-96 pointer-events-none will-change-transform"
+        className="absolute top-1/4 left-1/10 w-[440px] h-[440px] pointer-events-none"
       >
-        <div className="w-full h-full bg-[#53D8FF]/[0.06] rounded-full blur-3xl cc-aurora-a" />
+        <div
+          className={`w-full h-full rounded-full ${mode === 'high' ? 'cc-aurora-a' : ''}`}
+          style={{
+            background:
+              'radial-gradient(closest-side, rgba(83, 216, 255, 0.085), rgba(83, 216, 255, 0.025) 55%, transparent 100%)'
+          }}
+        />
       </div>
-      <div
-        ref={parallaxRightRef}
-        aria-hidden="true"
-        className="absolute bottom-1/4 right-1/10 w-96 h-96 pointer-events-none will-change-transform"
-      >
-        <div className="w-full h-full bg-[#8B7CFF]/[0.06] rounded-full blur-3xl cc-aurora-b" />
-      </div>
-      <div
-        aria-hidden="true"
-        className="absolute top-1/2 right-1/3 w-64 h-64 bg-[#38BDF8]/[0.035] rounded-full blur-2xl pointer-events-none"
-      />
-
-      {/* Sparse Subtle Floating Light Particles */}
-      <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden">
-        {HERO_PARTICLES.map((p, i) => (
-          <span
-            key={i}
-            className={`absolute rounded-full ${p.size} ${p.color} ${p.desktopOnly ? 'hidden md:block' : ''} cc-particle`}
+      {mode !== 'low' && (
+        <div
+          ref={parallaxRightRef}
+          aria-hidden="true"
+          className="absolute bottom-1/4 right-1/10 w-[440px] h-[440px] pointer-events-none"
+        >
+          <div
+            className={`w-full h-full rounded-full ${mode === 'high' ? 'cc-aurora-b' : ''}`}
             style={{
-              top: p.top,
-              left: p.left,
-              animationDelay: p.delay,
-              animationDuration: p.duration
+              background:
+                'radial-gradient(closest-side, rgba(139, 124, 255, 0.085), rgba(139, 124, 255, 0.024) 55%, transparent 100%)'
             }}
           />
-        ))}
-      </div>
+        </div>
+      )}
+
+      {/* Sparse Subtle Floating Light Particles (paused offscreen, omitted in Low mode) */}
+      {activeParticles.length > 0 && (
+        <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden">
+          {activeParticles.map((p, i) => (
+            <span
+              key={i}
+              className={`absolute rounded-full ${p.size} ${p.color} ${p.desktopOnly ? 'hidden md:block' : ''} cc-particle`}
+              style={{
+                top: p.top,
+                left: p.left,
+                animationDelay: p.delay,
+                animationDuration: p.duration
+              }}
+            />
+          ))}
+        </div>
+      )}
 
       {/* Background Subtle Grid Texture */}
       <div
@@ -199,9 +248,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExplore, onTakeQuiz 
 
           </div>
 
-          {/* Right Column: 3D Smartphone Experience */}
+          {/* Right Column: Dynamically Loaded 3D Smartphone Experience or Lightweight 2D Fallback */}
           <div className="lg:col-span-6 relative w-full flex items-center justify-center cc-hero-stagger" style={{ animationDelay: '160ms' }}>
-            <Hero3DPhone onTransformCallback={() => {}} />
+            {budgets.enable3DPhone ? (
+              <Suspense fallback={<Phone2DFallback isLoading3D />}>
+                <Hero3DPhone onTransformCallback={() => {}} />
+              </Suspense>
+            ) : (
+              <Phone2DFallback badgeLabel="2D Lite" />
+            )}
           </div>
 
         </div>

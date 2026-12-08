@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { VERIFIED_STATISTICS } from '../data/contentData';
 import { SpotlightCard } from './InteractiveSurface';
+import { usePerformanceMode } from '../utils/PerformanceContext';
 import {
   formatAnimatedStatMetric,
   parseAnimatedStatMetric
@@ -36,6 +37,7 @@ const RESEARCH_BARS = [
 ];
 
 export const StatisticsSection: React.FC = () => {
+  const { mode } = usePerformanceMode();
   const sectionRef = useRef<HTMLElement | null>(null);
   const [animProgress, setAnimProgress] = useState(0);
   const [barsVisible, setBarsVisible] = useState(false);
@@ -46,7 +48,7 @@ export const StatisticsSection: React.FC = () => {
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (prefersReducedMotion || typeof IntersectionObserver === 'undefined') {
+    if (mode === 'low' || prefersReducedMotion || typeof IntersectionObserver === 'undefined') {
       setAnimProgress(1);
       setBarsVisible(true);
       return;
@@ -92,7 +94,7 @@ export const StatisticsSection: React.FC = () => {
       observer.disconnect();
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [mode]);
 
   return (
     <section
